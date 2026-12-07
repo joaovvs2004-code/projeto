@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0a10;
+        --ink: #f5f3ff;
+        --muted: #a9a4bd;
+        --accent: #a78bfa;
+        --font-display: "Montserrat", sans-serif;
+        --font-body: "Inter", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--ink);
+      }
+      .clip {
+        position: absolute;
+        left: 160px;
+        width: 720px;
+        text-align: center;
+      }
+      .display {
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+      }
+      .body {
+        font-family: var(--font-body);
+        font-weight: 700;
+      }
+      .eyebrow {
+        font-family: var(--font-body);
+        font-weight: 700;
+        font-size: 34px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .rule {
+        position: absolute;
+        left: 440px;
+        width: 200px;
+        height: 4px;
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Cena 1 (0–3 s): gancho, já visível no primeiro frame -->
+      <h1 id="hook" class="clip display" data-start="0" data-duration="3" data-track-index="0" style="top: 760px; font-size: 96px;">
+        Sua conta pode vender mais com IA?
+      </h1>
+
+      <!-- Cena 2 (3–7 s): ideia central -->
+      <p id="eyebrow" class="clip eyebrow" data-start="3" data-duration="4" data-track-index="1" style="top: 640px;">THRDXI</p>
+      <h2 id="idea" class="clip display" data-start="3" data-duration="4" data-track-index="1" style="top: 720px; font-size: 88px;">
+        Crie o seu modelo com IA
+      </h2>
+      <div id="idea-rule" class="clip rule" data-start="3" data-duration="4" data-track-index="1" style="top: 1010px;"></div>
+
+      <!-- Cena 3 (7–12 s): benefícios -->
+      <p id="b1" class="clip display" data-start="7" data-duration="5" data-track-index="2" style="top: 620px; font-size: 72px;">Prompts prontos</p>
+      <p id="b2" class="clip display" data-start="7" data-duration="5" data-track-index="2" style="top: 840px; font-size: 62px; white-space: nowrap;">Modelos pré-prontos</p>
+      <p id="b3" class="clip display" data-start="7" data-duration="5" data-track-index="2" style="top: 1060px; font-size: 62px; white-space: nowrap;">Aulas passo a passo</p>
+
+      <!-- Cena 4 (12–16 s): oferta -->
+      <p id="offer-label" class="clip body" data-start="12" data-duration="4" data-track-index="3" style="top: 620px; font-size: 42px; color: var(--muted);">Planos a partir de</p>
+      <p id="offer-price" class="clip display" data-start="12" data-duration="4" data-track-index="3" style="top: 700px; font-size: 140px; white-space: nowrap; color: var(--accent);">R$ 14,99</p>
+      <p id="offer-detail" class="clip body" data-start="12" data-duration="4" data-track-index="3" style="top: 1080px; font-size: 40px;">
+        Plano inicial · pagamento único via Pix · 30 dias de acesso
+      </p>
+
+      <!-- Cena 5 (16–20 s): fechamento, com tempo de leitura -->
+      <h3 id="logo" class="clip display" data-start="16" data-duration="4" data-track-index="4" style="top: 760px; font-size: 150px; letter-spacing: 0.08em;">THRDXI</h3>
+      <p id="cta" class="clip body" data-start="16" data-duration="4" data-track-index="4" style="top: 960px; font-size: 56px; color: var(--accent);">Comece hoje</p>
+
+      <!-- Efeitos sonoros sincronizados com as trocas de cena (sem música) -->
+      <audio id="sfx-cut-1" src="assets/whoosh-short.mp3" data-start="2.9" data-volume="0.7"></audio>
+      <audio id="sfx-cut-2" src="assets/whoosh-short.mp3" data-start="6.9" data-volume="0.7"></audio>
+      <audio id="sfx-offer" src="assets/chime.mp3" data-start="12.3" data-volume="0.8"></audio>
+      <audio id="sfx-logo" src="assets/impact-bass-1.mp3" data-start="16" data-volume="0.9"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Cena 1: entra de baixo, o texto já está visível no frame 0
+      tl.from("#hook", { y: 40, duration: 0.6, ease: "power3.out" }, 0);
+      tl.to("#hook", { opacity: 0, duration: 0.3, ease: "power2.in" }, 2.6);
+
+      // Cena 2
+      tl.from("#eyebrow", { opacity: 0, duration: 0.4, ease: "power2.out" }, 3.1);
+      tl.from("#idea", { opacity: 0, y: 50, duration: 0.7, ease: "power3.out" }, 3.3);
+      tl.from("#idea-rule", { scaleX: 0, duration: 0.5, ease: "power2.out" }, 3.8);
+      tl.to(["#idea", "#eyebrow", "#idea-rule"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 6.6);
+
+      // Cena 3: entrada em sequência e deriva lenta, para não haver trecho parado
+      tl.from("#b1", { opacity: 0, x: -60, duration: 0.5, ease: "power3.out" }, 7.2);
+      tl.from("#b2", { opacity: 0, x: -60, duration: 0.5, ease: "power3.out" }, 7.6);
+      tl.from("#b3", { opacity: 0, x: -60, duration: 0.5, ease: "power3.out" }, 8.0);
+      tl.to(["#b1", "#b2", "#b3"], { y: "-=18", duration: 3.2, ease: "none" }, 8.6);
+      tl.to(["#b1", "#b2", "#b3"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 11.6);
+
+      // Cena 4
+      tl.from("#offer-label", { opacity: 0, duration: 0.4, ease: "power2.out" }, 12.1);
+      tl.from("#offer-price", { opacity: 0, scale: 0.9, duration: 0.7, ease: "power3.out" }, 12.3);
+      tl.from("#offer-detail", { opacity: 0, y: 30, duration: 0.5, ease: "power2.out" }, 12.9);
+      tl.to(["#offer-label", "#offer-price", "#offer-detail"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 15.6);
+
+      // Cena 5: fechamento com pelo menos 3 segundos de leitura
+      tl.from("#logo", { opacity: 0, duration: 0.6, ease: "power3.out" }, 16.0);
+      tl.from("#cta", { opacity: 0, y: 20, duration: 0.5, ease: "power2.out" }, 16.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
