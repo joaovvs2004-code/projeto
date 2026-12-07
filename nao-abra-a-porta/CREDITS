@@ -1,0 +1,7 @@
+A Casa que Respira — Ep. 1: Não Abra a Porta
+
+Vozes: Kokoro TTS (kokoro-v1.0, vozes pf_dora e pm_alex), Apache-2.0 — https://github.com/thewh1teagle/kokoro-onnx
+Fonte: IBM Plex Mono 600 — SIL Open Font License 1.1 — https://github.com/IBM/plex
+3D: three.js (MIT). Pós-processamento VHS, OSD e legendas adaptados das ferramentas da biblioteca Lemo-Opuscar (ver licença da biblioteca).
+Sons: todos sintetizados em código (mix.py), sem amostras de terceiros.
+Imagens: todas geradas em código (sem imagens de terceiros).
