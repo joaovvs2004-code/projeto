@@ -157,7 +157,7 @@ const Captions = () => {
   const g = Math.floor(k / 3) * 3;
   const grp = cue.ws.slice(g, g + 3);
   return (
-    <div style={{ position: 'absolute', top: 1650, width: 1080, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 92, lineHeight: 1.1, padding: '0 50px', boxSizing: 'border-box' }}>
+    <div style={{ position: 'absolute', top: 1060, width: 1080, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 92, lineHeight: 1.1, padding: '0 50px', boxSizing: 'border-box' }}>
       {grp.map((o, i) => {
         const on = g + i <= k;
         const s = on ? spring({ frame: (t - o.t) * FPS, fps: FPS, config: { damping: 12, stiffness: 220 } }) : 0;
