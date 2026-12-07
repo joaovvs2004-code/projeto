@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* ============================================================
+         THRDXI — Brand Film 9:16 com faixa letterbox 16:9 central
+         1080x1920 · faixa: y 656 → 1264 (1080x608)
+         SLOTS DE IMAGEM: procure por "SLOT" neste arquivo.
+         ============================================================ */
+      :root {
+        --black: #000000;
+        --night: #07050d;
+        --ink: #f6f3ff;
+        --mute: #a49cc0;
+        --violet: #7c3aed;
+        --violet-2: #a855f7;
+        --lilac: #d8b4fe;
+        --magenta: #e040fb;
+        --display: "Montserrat", sans-serif;
+        --body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; color: var(--ink); font-family: var(--body); }
+
+      /* Faixa letterbox */
+      #band { position: absolute; left: 0; top: 656px; width: 1080px; height: 608px; overflow: hidden; background: var(--night); }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 608px; overflow: hidden; }
+      .full { width: 1080px; height: 1920px; }
+
+      /* Texto social acima/abaixo da faixa */
+      .social-cap { position: absolute; left: 90px; width: 900px; text-align: center; font: 600 42px/1.25 var(--body); color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.9); }
+      .handle { position: absolute; left: 0; width: 1080px; text-align: center; font: 600 26px var(--body); color: rgba(255,255,255,.55); letter-spacing: .04em; }
+
+      /* Tipografia */
+      .t-display { font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; }
+      .accent { background: linear-gradient(100deg, var(--violet-2), var(--magenta) 55%, var(--lilac)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .center-line { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+      .word { display: inline-block; }
+
+      /* Fundo com piso luminoso (eco do piso rosa da referência, em violeta) */
+      .floor { position: absolute; left: -60px; bottom: -40px; width: 1200px; height: 220px;
+        background: radial-gradient(ellipse at 50% 100%, rgba(168,85,247,.55), rgba(124,58,237,.18) 45%, transparent 70%); filter: blur(10px); }
+      .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(0,0,0,.65) 100%); pointer-events: none; }
+
+      /* S2 timeline de edição */
+      .editor { position: absolute; left: 60px; top: 70px; width: 960px; height: 470px; border-radius: 22px; background: #0e0b17; border: 1px solid rgba(168,85,247,.25); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+      .viewer { position: absolute; left: 230px; top: 26px; width: 500px; height: 230px; border-radius: 14px; overflow: hidden; background: #000; }
+      .viewer img { width: 100%; height: 100%; object-fit: cover; }
+      .track { position: absolute; left: 30px; height: 46px; border-radius: 8px; background: rgba(255,255,255,.04); width: 900px; }
+      .seg { position: absolute; top: 5px; height: 36px; border-radius: 7px; }
+      .playhead { position: absolute; top: 280px; width: 3px; height: 175px; background: #fff; box-shadow: 0 0 14px #fff; }
+
+      /* S3 partículas */
+      .dot { position: absolute; width: 9px; height: 9px; border-radius: 3px; background: var(--lilac); }
+
+      /* S4 colagem */
+      .thumb { position: absolute; width: 132px; height: 170px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(216,180,254,.35); box-shadow: 0 14px 34px rgba(0,0,0,.55); }
+      .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+      /* S5 dock */
+      .dock { position: absolute; left: 290px; top: 244px; width: 500px; height: 120px; border-radius: 34px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+      .app { position: absolute; top: 20px; width: 80px; height: 80px; border-radius: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(0,0,0,.45); }
+      .cursor { position: absolute; width: 34px; height: 34px; }
+      .portal { position: absolute; left: 540px; top: 304px; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; background: radial-gradient(circle, #2a0f52 0%, #12061f 60%, #05020a 100%); }
+
+      /* S6 prompt glass */
+      .dof { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(22px) saturate(1.2) brightness(.6); }
+      .glass { position: absolute; left: 140px; top: 250px; width: 800px; height: 108px; border-radius: 999px;
+        background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.08));
+        border: 1px solid rgba(255,255,255,.35); box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.45); }
+      .glass .txt { position: absolute; left: 92px; top: 34px; font: 600 32px var(--body); color: #fff; white-space: nowrap; }
+      .glass .icon { position: absolute; left: 30px; top: 30px; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--violet-2), var(--magenta)); }
+      .glass .send { position: absolute; right: 22px; top: 22px; width: 64px; height: 64px; border-radius: 50%; background: #fff; }
+      .caret { display: inline-block; width: 3px; height: 34px; background: #fff; vertical-align: -6px; margin-left: 4px; }
+      .bars { position: absolute; left: 470px; top: 410px; width: 140px; height: 60px; }
+      .bar { position: absolute; bottom: 0; width: 14px; height: 60px; border-radius: 7px; background: linear-gradient(180deg, var(--lilac), var(--violet)); transform-origin: 50% 100%; }
+
+      /* S7 celular */
+      .phone { position: absolute; left: 400px; top: 34px; width: 280px; height: 540px; border-radius: 46px; background: #0b0814; border: 8px solid #1c1a24; box-shadow: 0 40px 90px rgba(0,0,0,.6), 0 0 70px rgba(124,58,237,.45); overflow: hidden; }
+      .phone .hdr { position: absolute; left: 22px; top: 30px; font: 800 22px var(--display); letter-spacing: .12em; }
+      .pill { position: absolute; top: 72px; height: 30px; padding: 0 12px; border-radius: 999px; font: 700 13px/30px var(--body); background: rgba(255,255,255,.08); color: var(--mute); white-space: nowrap; }
+      .card { position: absolute; width: 104px; height: 150px; border-radius: 14px; overflow: hidden; background: linear-gradient(150deg, #5b21b6, #1a0b33); border: 1px solid rgba(216,180,254,.25); }
+      .card img { width: 100%; height: 100%; object-fit: cover; }
+      .sticker { position: absolute; display: flex; align-items: center; justify-content: center; font: 800 26px var(--display); color: #fff; border-radius: 26px;
+        background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.75), rgba(255,255,255,0) 32%), linear-gradient(145deg, var(--violet-2), #3b0f7a);
+        box-shadow: 0 16px 34px rgba(0,0,0,.45), inset 0 -6px 14px rgba(0,0,0,.35); }
+      .chip { position: absolute; height: 52px; padding: 0 22px; border-radius: 999px; font: 700 22px/52px var(--body); color: #fff; background: rgba(20,10,35,.75); border: 1px solid rgba(216,180,254,.5); white-space: nowrap; box-shadow: 0 10px 26px rgba(0,0,0,.45); }
+
+      /* S8 verbos */
+      .vlist { position: absolute; left: 0; top: 0; width: 1080px; }
+      .verb { height: 96px; text-align: center; font: 800 72px/96px var(--display); color: rgba(246,243,255,.25); letter-spacing: -0.01em; }
+      .selbox { position: absolute; top: 256px; height: 96px; border: 2px dashed rgba(255,255,255,.85); border-radius: 6px; }
+      .handle-sq { position: absolute; width: 12px; height: 12px; background: #fff; }
+
+      /* S9/S10 assinatura */
+      .blob { position: absolute; border-radius: 50%; background: #fff; }
+      .lockup { position: absolute; left: 0; top: 230px; width: 1080px; text-align: center; font: 900 96px var(--display); letter-spacing: .12em; }
+      .tagline { position: absolute; left: 0; top: 390px; width: 1080px; text-align: center; font: 700 30px var(--body); letter-spacing: .4em; color: var(--lilac); text-transform: uppercase; }
+
+      /* End card (tela cheia, estilo encerramento de rede social) */
+      .endcard { background: #0d0b16; }
+      .search { position: absolute; left: 290px; top: 1060px; width: 500px; height: 74px; border-radius: 14px; background: #fff; box-shadow: -5px 0 0 #a855f7, 5px 0 0 #e040fb; color: #222; font: 600 28px/74px var(--body); padding-left: 70px; white-space: nowrap; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="43" data-width="1080" data-height="1920">
+
+      <!-- ===== Camada social fora da faixa ===== -->
+      <p id="cap-hook" class="clip social-cap"  data-start="0" data-duration="6.6" data-track-index="10" style="top: 470px; height: auto;">o que eu acabei de fazer só com IA????</p>
+      <p id="handle" data-layout-ignore class="clip handle" data-start="0" data-duration="40.2" data-track-index="11" style="top: 1300px; height: auto;">✦ @thrdxi</p>
+
+      <div id="band" class="clip" data-start="0" data-duration="40.2" data-track-index="0" style="left: 0; top: 656px;">
+
+        <!-- S1 GANCHO 0–3.6 · SLOT A (imagem hero da marca) -->
+        <div id="s1" class="clip" data-start="0" data-duration="3.6" data-track-index="1">
+          <img id="s1-img" src="assets/brand/logo-mark-neon.png" alt="" style="position:absolute;left:0;top:-236px;width:1080px;height:1080px;object-fit:cover;" />
+          <div id="s1-sweep" style="position:absolute;top:-100px;left:-400px;width:260px;height:900px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);"></div>
+          <div class="vignette"></div>
+        </div>
+
+        <!-- S2 BASTIDORES / TIMELINE 3.6–6.6 · SLOT B (frames da marca no viewer) -->
+        <div id="s2" class="clip" data-start="3.6" data-duration="3" data-track-index="1">
+          <div id="editor" class="editor">
+            <div class="viewer"><img src="assets/brand/logo-mark-neon.png" alt="" /></div>
+            <div class="track" style="top:290px"><div class="seg" style="left:10px;width:300px;background:linear-gradient(90deg,#7c3aed,#a855f7)"></div><div class="seg" style="left:320px;width:220px;background:linear-gradient(90deg,#a855f7,#e040fb)"></div><div class="seg" style="left:550px;width:330px;background:linear-gradient(90deg,#5b21b6,#7c3aed)"></div></div>
+            <div class="track" style="top:346px"><div class="seg" style="left:60px;width:420px;background:rgba(216,180,254,.55)"></div><div class="seg" style="left:500px;width:260px;background:rgba(216,180,254,.35)"></div></div>
+            <div class="track" style="top:402px"><div class="seg" style="left:10px;width:880px;background:linear-gradient(90deg,rgba(124,58,237,.35),rgba(224,64,251,.35))"></div></div>
+            <div id="playhead" class="playhead" style="left:60px"></div>
+          </div>
+        </div>
+
+        <!-- S3 DOR 6.6–12 -->
+        <div id="s3" class="clip" data-start="6.6" data-duration="5.4" data-track-index="1">
+          <div class="floor" data-layout-ignore></div>
+          <p id="s3-a" class="center-line t-display" style="top:250px;font-size:64px;">Você <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#e040fb;vertical-align:middle"></span></p>
+          <p id="s3-b" class="center-line t-display" style="top:250px;font-size:64px;">salvou mil prompts.</p>
+          <div id="s3-dots"></div>
+          <p id="s3-mil" class="center-line t-display accent" style="top:200px;font-size:150px;">mil</p>
+          <p id="s3-c" class="center-line t-display" style="top:256px;font-size:62px;">E não <span class="accent">executou</span> nada.</p>
+        </div>
+
+        <!-- S4 COLAGEM 12–17 · SLOTS C1..C6 (imagens/produtos da marca) -->
+        <div id="s4" class="clip" data-start="12" data-duration="5" data-track-index="1">
+          <div class="floor" data-layout-ignore></div>
+          <div id="ring"></div>
+          <p id="s4-a" class="center-line t-display" style="top:270px;font-size:46px;">Você só quer começar, né?</p>
+          <p id="s4-b" class="center-line t-display accent" style="top:262px;font-size:62px;">mas por onde?</p>
+        </div>
+
+        <!-- S5 DOCK → PORTAL 17–19.6 -->
+        <div id="s5" class="clip" data-start="17" data-duration="2.6" data-track-index="1">
+          <div class="dock">
+            <div class="app" style="left:20px;background:linear-gradient(160deg,#fde68a,#f59e0b)"></div>
+            <div class="app" style="left:116px;background:linear-gradient(160deg,#818cf8,#4f46e5)"></div>
+            <div id="app-x" class="app" style="left:212px;background:#0b0614;border:1px solid rgba(168,85,247,.7);overflow:hidden"><img src="assets/brand/logo-mark-neon.png" alt="" style="width:100%;height:100%;object-fit:cover" /></div>
+            <div class="app" style="left:308px;background:linear-gradient(160deg,#1e1b4b,#312e81)"></div>
+            <div class="app" style="left:404px;background:linear-gradient(160deg,#86efac,#16a34a)"></div>
+          </div>
+          <svg id="cursor" class="cursor" viewBox="0 0 24 24" style="left:760px;top:470px"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+          <div id="portal" class="portal"></div>
+        </div>
+
+        <!-- S6 PROMPT GLASS + SÍNTESE 19.6–24.6 · SLOT D (fundo fotográfico desfocado) -->
+        <div id="s6" class="clip" data-start="19.6" data-duration="5" data-track-index="1">
+          <div id="s6-bg" class="dof" style="background-image:url('assets/brand/logo-mark-neon.png')"></div>
+          <div class="vignette"></div>
+          <div id="glass" class="glass"><div class="icon"></div><div class="txt"><span id="typed"></span><span id="caret" class="caret"></span></div><div class="send"></div></div>
+          <p id="synth" class="center-line" style="top:410px;font:600 30px var(--body);color:var(--lilac);">Sintetizando seu sistema…</p>
+          <div id="bars" class="bars" style="top:470px">
+            <div class="bar" style="left:0"></div><div class="bar" style="left:31px"></div><div class="bar" style="left:62px"></div><div class="bar" style="left:93px"></div><div class="bar" style="left:124px"></div>
+          </div>
+        </div>
+
+        <!-- S7 CELULAR + PILLS + STICKERS 24.6–31 · SLOTS E1/E2 (cards do app) -->
+        <div id="s7" class="clip" data-start="24.6" data-duration="6.4" data-track-index="1">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#2b1257,#07050d 70%)"></div>
+          <div id="phone" class="phone" data-layout-ignore>
+            <div class="hdr">✦ THRDXI</div>
+            <div class="pill" style="left:18px">Automações</div>
+            <div class="pill" style="left:128px">Sites</div>
+            <div class="pill" style="left:190px">Packs</div>
+            <div class="card" style="left:20px;top:122px"><img src="assets/brand/logo-mark-neon.png" alt="" /></div>
+            <div class="card" style="left:136px;top:122px"></div>
+            <div class="card" style="left:20px;top:286px"></div>
+            <div class="card" style="left:136px;top:286px"><img src="assets/brand/logo-lockup-metal.png" alt="" /></div>
+          </div>
+          <div class="sticker" style="left:150px;top:90px;width:96px;height:96px">✦</div>
+          <div class="sticker" style="left:800px;top:110px;width:84px;height:84px;font-size:28px">AI</div>
+          <div class="sticker" style="left:200px;top:400px;width:78px;height:78px;font-size:24px">{ }</div>
+          <div class="sticker" style="left:780px;top:410px;width:96px;height:96px">⚡</div>
+          <div class="chip" style="left:150px;top:250px">Fluxos de IA</div>
+          <div class="chip" style="left:700px;top:290px">Sites prontos</div>
+        </div>
+
+        <!-- S8 VERBOS → TAGLINE 31–36 -->
+        <div id="s8" class="clip" data-start="31" data-duration="5" data-track-index="1">
+          <div class="floor" data-layout-ignore></div>
+          <div id="vlist" class="vlist" style="top:0">
+            <div class="verb">Crie</div><div class="verb">Guarde</div><div class="verb">Personalize</div><div class="verb">Automatize</div><div class="verb">Venda</div><div class="verb">Repita</div><div class="verb">Execute</div>
+          </div>
+          <div id="selbox" class="selbox" style="left:330px;width:420px">
+            <div class="handle-sq" style="left:-7px;top:-7px"></div><div class="handle-sq" style="right:-7px;top:-7px"></div><div class="handle-sq" style="left:-7px;bottom:-7px"></div><div class="handle-sq" style="right:-7px;bottom:-7px"></div>
+          </div>
+          <p id="vibe" class="center-line t-display" style="top:256px;font-size:62px;line-height:96px;"><span id="vibe-x">Execute</span> <span class="accent">a Vibe.</span></p>
+        </div>
+
+        <!-- S9 SPLASH ORGÂNICO 36–37.8 -->
+        <div id="s9" class="clip" data-start="36" data-duration="1.8" data-track-index="1">
+          <div id="splash" style="position:absolute;inset:-60px;background:#000;filter:blur(16px) contrast(28);"></div><div style="position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(circle at 35% 30%,#f0abfc,#a855f7 40%,#6d28d9 75%,#3b0f7a)"></div>
+        </div>
+
+        <!-- S10 LOCKUP 37.8–40.2 · SLOT F (logo oficial) -->
+        <div id="s10" class="clip" data-start="37.8" data-duration="2.4" data-track-index="1">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#24104a,#07050d 70%)"></div>
+          <img id="mark" src="assets/brand/logo-mark-neon.png" alt="" style="position:absolute;left:430px;top:30px;width:220px;height:220px;object-fit:cover;border-radius:50%;" />
+          <p id="lockup" class="lockup silver" style="background:linear-gradient(180deg,#ffffff,#b9b2cf);-webkit-background-clip:text;background-clip:text;color:transparent;">✦ THRDXI</p>
+          <p id="tagline" class="tagline">Execute a Vibe.</p>
+        </div>
+      </div>
+
+      <!-- END CARD tela cheia 40.2–42 -->
+      <div id="end" class="clip full endcard" data-start="40.2" data-duration="2.8" data-track-index="12">
+        <img id="end-mark" src="assets/brand/logo-mark-neon.png" alt="" style="position:absolute;left:440px;top:760px;width:200px;height:200px;object-fit:cover;border-radius:50%;" />
+        <p class="center-line t-display" style="top:985px;font-size:44px;letter-spacing:.14em;">THRDXI</p>
+        <div class="search"><span id="end-typed"></span></div>
+      </div>
+
+      <!-- ===== SOM ===== -->
+      <audio id="sfx-1" src="assets/sfx/whoosh-short.mp3" data-start="3.55" data-volume="0.5"></audio>
+      <audio id="sfx-2" src="assets/sfx/whoosh-short.mp3" data-start="11.95" data-volume="0.5"></audio>
+      <audio id="sfx-3" src="assets/sfx/whoosh-short.mp3" data-start="18.9" data-volume="0.6"></audio>
+      <audio id="sfx-4" src="assets/sfx/chime.mp3" data-start="23.2" data-volume="0.6"></audio>
+      <audio id="sfx-5" src="assets/sfx/whoosh-short.mp3" data-start="30.95" data-volume="0.5"></audio>
+      <audio id="sfx-6" src="assets/sfx/impact-bass-1.mp3" data-start="36" data-volume="0.85"></audio>
+    </div>
+
+    <script>
+      // Pseudo-aleatório determinístico (render reprodutível)
+      let seed = 7;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+      // Partículas da cena "mil"
+      const dots = document.getElementById("s3-dots");
+      for (let i = 0; i < 70; i++) {
+        const d = document.createElement("div");
+        d.className = "dot";
+        d.style.left = (40 + rnd() * 1000) + "px";
+        d.style.top = (30 + rnd() * 540) + "px";
+        d.style.opacity = (0.35 + rnd() * 0.65).toFixed(2);
+        dots.appendChild(d);
+      }
+
+      // Anel da colagem — SLOTS C1..C6: troque os src por imagens reais da marca
+      const SLOT_C = [
+        "assets/brand/logo-mark-neon.png", "", "assets/brand/logo-lockup-metal.png", "",
+        "assets/brand/logo-mark-neon.png", "", "", "assets/brand/logo-lockup-metal.png",
+        "", "assets/brand/logo-mark-neon.png", "", "", "", ""
+      ];
+      const ring = document.getElementById("ring");
+      const N = 14, cx = 540, cy = 304, rx = 440, ry = 230;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const t = document.createElement("div");
+        t.className = "thumb";
+        t.style.left = (cx + Math.cos(a) * rx - 66) + "px";
+        t.style.top = (cy + Math.sin(a) * ry - 85) + "px";
+        const hue = 260 + (i * 9) % 50;
+        t.style.background = `linear-gradient(150deg,hsl(${hue} 70% 45%),hsl(${hue + 20} 60% 14%))`;
+        if (SLOT_C[i]) { const im = document.createElement("img"); im.src = SLOT_C[i]; t.appendChild(im); }
+        ring.appendChild(t);
+      }
+
+      // Respingo orgânico
+      const splash = document.getElementById("splash");
+      for (let i = 0; i < 18; i++) {
+        const b = document.createElement("div");
+        b.className = "blob";
+        const s = 80 + rnd() * 260;
+        b.style.width = s + "px"; b.style.height = s + "px";
+        b.style.left = (540 + (rnd() - 0.5) * 900 - s / 2) + "px";
+        b.style.top = (304 + (rnd() - 0.5) * 500 - s / 2) + "px";
+        splash.appendChild(b);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const typeInto = (el, text, start, dur) => {
+        const o = { n: 0 };
+        tl.to(o, { n: text.length, duration: dur, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, start);
+      };
+
+      /* S1 — gancho: push-in lento + varredura de luz */
+      tl.fromTo("#s1-img", { scale: 1.18 }, { scale: 1.0, duration: 3.6, ease: "power2.out" }, 0);
+      tl.fromTo("#s1-sweep", { x: 0 }, { x: 1700, duration: 1.4, ease: "power2.inOut" }, 0.6);
+      tl.from("#cap-hook", { opacity: 0, y: 24, duration: 0.5, ease: "power3.out" }, 0.15);
+
+      /* S2 — timeline: câmera aproxima, playhead percorre, snap */
+      tl.from("#editor", { scale: 0.9, opacity: 0, duration: 0.5, ease: "power3.out" }, 3.6);
+      tl.to("#editor", { scale: 1.32, x: 40, y: -60, duration: 2.3, ease: "power2.inOut" }, 4.1);
+      tl.to("#playhead", { x: 780, duration: 2.6, ease: "none" }, 3.8);
+      tl.to("#cap-hook", { opacity: 0, duration: 0.3 }, 6.3);
+
+      /* S3 — dor em cascata */
+      tl.from("#s3-a", { opacity: 0, x: -40, duration: 0.45, ease: "power3.out" }, 6.7);
+      tl.to("#s3-a", { opacity: 0, duration: 0.2 }, 7.6);
+      tl.from("#s3-b", { opacity: 0, y: 30, duration: 0.5, ease: "power3.out" }, 7.75);
+      tl.to("#s3-b", { opacity: 0, duration: 0.2 }, 8.9);
+      tl.from(".dot", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(2)", stagger: { each: 0.008, from: "center" } }, 9.0);
+      tl.from("#s3-mil", { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(1.6)" }, 9.05);
+      tl.to(".dot", { x: (i) => (i % 2 ? 1 : -1) * (20 + (i % 7) * 6), y: (i) => -10 - (i % 5) * 4, duration: 1.2, ease: "sine.inOut" }, 9.2);
+      tl.to(["#s3-mil", ".dot"], { opacity: 0, duration: 0.25 }, 10.25);
+      tl.from("#s3-c", { opacity: 0, y: 34, duration: 0.55, ease: "power3.out" }, 10.45);
+      tl.to("#s3-c", { scale: 1.04, duration: 1.2, ease: "sine.out" }, 10.9);
+
+      /* S4 — colagem orbitando + parallax */
+      tl.from(".thumb", { scale: 0, opacity: 0, rotation: (i) => (i % 2 ? 12 : -12), duration: 0.6, ease: "back.out(1.7)", stagger: 0.05 }, 12.05);
+      tl.to("#ring", { rotation: 8, duration: 4.4, ease: "sine.inOut", transformOrigin: "540px 304px" }, 12.05);
+      tl.to(".thumb", { y: (i) => (i % 3 - 1) * 14, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 12.6);
+      tl.from("#s4-a", { opacity: 0, y: 20, duration: 0.5, ease: "power3.out" }, 12.6);
+      tl.to("#s4-a", { opacity: 0, y: -16, duration: 0.3, ease: "power2.in" }, 14.5);
+      tl.from("#s4-b", { opacity: 0, scale: 0.85, duration: 0.5, ease: "back.out(1.6)" }, 14.75);
+      tl.to("#ring", { scale: 1.25, opacity: 0, duration: 0.5, ease: "power2.in", transformOrigin: "540px 304px" }, 16.5);
+
+      /* S5 — dock: cursor → toque → portal */
+      tl.from(".dock", { y: 60, opacity: 0, duration: 0.5, ease: "power3.out" }, 17.05);
+      tl.to("#cursor", { x: -212, y: -140, duration: 0.8, ease: "power2.inOut" }, 17.35);
+      tl.to("#app-x", { scale: 0.86, duration: 0.12, ease: "power2.in" }, 18.2);
+      tl.to("#app-x", { scale: 1.08, duration: 0.25, ease: "back.out(3)" }, 18.32);
+      tl.to("#portal", { scale: 16, duration: 0.85, ease: "expo.in" }, 18.7);
+
+      /* S6 — prompt glass, digitação real, síntese */
+      tl.fromTo("#s6-bg", { scale: 1.15 }, { scale: 1.0, duration: 5, ease: "power1.out" }, 19.6);
+      tl.from("#glass", { y: 50, opacity: 0, scale: 0.94, duration: 0.6, ease: "power3.out" }, 19.7);
+      typeInto(document.getElementById("typed"), "Transforme minhas ideias em um sistema", 20.3, 1.9);
+      tl.to("#caret", { opacity: 0, duration: 0.25, repeat: 9, yoyo: true, ease: "steps(1)" }, 20.2);
+      tl.to(".send", { scale: 0.85, duration: 0.1 }, 22.35);
+      tl.to(".send", { scale: 1, duration: 0.3, ease: "back.out(3)" }, 22.45);
+      tl.to("#glass", { y: -60, duration: 0.6, ease: "power3.inOut" }, 22.6);
+      tl.from("#synth", { opacity: 0, y: 14, duration: 0.4, ease: "power2.out" }, 22.9);
+      tl.from("#bars", { opacity: 0, duration: 0.3 }, 22.9);
+      tl.to(".bar", { scaleY: 0.25, duration: 0.32, ease: "sine.inOut", yoyo: true, repeat: 4, stagger: 0.07 }, 22.9);
+
+      /* S7 — celular com tilt orgânico, pills, cards em stagger, stickers com micro-drift */
+      tl.from("#phone", { y: 300, rotation: -14, opacity: 0, duration: 0.9, ease: "power4.out" }, 24.6);
+      tl.to("#phone", { rotation: 4, y: -10, duration: 2.8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 25.5);
+      tl.from(".card", { scale: 0.5, opacity: 0, duration: 0.5, ease: "back.out(1.8)", stagger: 0.12 }, 25.3);
+      tl.to(".pill", { backgroundColor: "rgba(168,85,247,.85)", color: "#fff", duration: 0.25, stagger: 0.6 }, 25.8);
+      tl.from(".sticker", { scale: 0, rotation: -30, duration: 0.6, ease: "back.out(2)", stagger: 0.12 }, 25.4);
+      tl.from(".chip", { opacity: 0, x: (i) => (i ? 40 : -40), duration: 0.5, ease: "power3.out", stagger: 0.2 }, 26.2);
+      tl.to(".sticker", { y: (i) => (i % 2 ? -18 : 18), rotation: (i) => (i % 2 ? 8 : -8), duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 26.0);
+      tl.to("#s7 > *", { opacity: 0, duration: 0.3 }, 30.65);
+
+      /* S8 — lista de verbos com seleção que "pula" até Execute */
+      tl.from("#vlist", { opacity: 0, duration: 0.3 }, 31.0);
+      tl.from("#selbox", { opacity: 0, scale: 0.9, duration: 0.3, ease: "back.out(2)" }, 31.1);
+      for (let k = 0; k < 7; k++) {
+        tl.to("#vlist", { y: 256 - k * 96, duration: 0.32, ease: "power3.inOut" }, 31.0 + k * 0.42);
+      }
+      
+      tl.to("#vlist", { opacity: 0, duration: 0.25 }, 34.2);
+      tl.to("#selbox", { x: -40, scaleX: 0.7, transformOrigin: "left center", duration: 0.4, ease: "power3.inOut" }, 34.25);
+      tl.from("#vibe", { opacity: 0, duration: 0.3 }, 34.2);
+      tl.from("#vibe .accent", { opacity: 0, x: 30, duration: 0.45, ease: "power3.out" }, 34.6);
+      tl.to("#selbox", { opacity: 0, duration: 0.3 }, 35.5);
+
+      /* S9 — respingo orgânico cobre a faixa */
+      tl.from(".blob", { scale: 0, duration: 0.7, ease: "expo.out", stagger: { each: 0.035, from: "center" } }, 36.0);
+      tl.to(".blob", { scale: 3.2, duration: 0.8, ease: "power3.in" }, 36.9);
+
+      /* S10 — lockup */
+      tl.from("#mark", { scale: 0.6, opacity: 0, duration: 0.7, ease: "back.out(1.5)" }, 37.85);
+      tl.from("#lockup", { y: 30, opacity: 0, duration: 0.6, ease: "power3.out" }, 38.15);
+      tl.from("#tagline", { opacity: 0, duration: 0.5 }, 38.7);
+
+      /* END — card de encerramento */
+      tl.from("#end-mark", { scale: 0.8, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 40.25);
+      typeInto(document.getElementById("end-typed"), "@thrdxi", 40.5, 0.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
