@@ -140,7 +140,7 @@ const Can = ({ x = 0, y = 0, s = 1, open = false, inline = false, rot = 0 }) => 
 
 // ---------- captions: word by word ----------
 const words = TL.cues.map(([t0, text], i) => {
-  const t1 = i < TL.cues.length - 1 ? TL.cues[i + 1][0] - 0.2 : 106.6;
+  const t1 = i < TL.cues.length - 1 ? TL.cues[i + 1][0] - 0.2 : TL.capEnd;
   const ws = text.split(' ').map(w => ({ w: w.replace(/\*/g, ''), hot: w.includes('*') }));
   const tot = ws.reduce((a, b) => a + b.w.length + 3, 0);
   const span = Math.min(t1 - t0, tot / 13);
@@ -402,6 +402,21 @@ const Poll = () => {
     </Room>);
 };
 
+// Apresentação: logo em seguida ao gancho, o Sr. SabeTudo se apresenta e diz o tema (timeline.json → intro).
+const Intro = () => {
+  const t = useT();
+  return (
+    <AbsoluteFill style={{ background: 'radial-gradient(circle at 50% 38%, #3b6fe0, #1739a6 60%, #0f1f55)' }}>
+      <svg width={1080} height={1920} style={{ position: 'absolute' }}>
+        {[...Array(16)].map((_, i) => { const a = i / 16 * Math.PI * 2 + t * 0.4; return <path key={i} d={`M540 820 L${540 + Math.cos(a) * 1400} ${820 + Math.sin(a) * 1400} L${540 + Math.cos(a + 0.12) * 1400} ${820 + Math.sin(a + 0.12) * 1400} Z`} fill="#fff" opacity={0.06} />; })}
+        <circle cx={540} cy={1020} r={lerp(t, 0, 0.6, 0, 470, Easing.out(Easing.back(1.4)))} fill="#1f4fd1" stroke="#e53935" strokeWidth={22} />
+      </svg>
+      <Sabetudo x={540} y={1500} s={1.25} pose="wave" t0={0.1} />
+      <Pop at={0.9} style={{ left: 0, width: 1080, top: 1380, textAlign: 'center' }}><Pill text="Sr. SabeTudo" bg="#ffd23f" color={INK} size={96} /></Pop>
+      <Pop at={1.8} style={{ left: 140, top: 180 }}><Card title={TL.intro.kicker} value={TL.intro.tema} color="#1f4fd1" w={800} /></Pop>
+    </AbsoluteFill>);
+};
+
 const End = () => {
   const t = useT();
   return (
@@ -417,7 +432,7 @@ const End = () => {
     </AbsoluteFill>);
 };
 
-const SCENES = { hook: Hook, brain: Brain, receptor: Receptor, alert: Alert, heart: Heart, bed: Bed, cycle: Cycle, sugar: Sugar, kids: Kids, meter: Meter, poll: Poll, end: End };
+const SCENES = { hook: Hook, intro: Intro, brain: Brain, receptor: Receptor, alert: Alert, heart: Heart, bed: Bed, cycle: Cycle, sugar: Sugar, kids: Kids, meter: Meter, poll: Poll, end: End };
 
 // whip transition: each scene slides in with a short zoom
 const Shot = ({ C, len }) => {

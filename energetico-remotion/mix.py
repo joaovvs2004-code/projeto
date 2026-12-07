@@ -10,8 +10,8 @@ from core.audio.sfx import SR, bp, lp, hp, add, compress, limit, click, whoosh, 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'public')
 FROM = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
-TO = 111.0
-FULL = 111.0
+TO = 0.0
+FULL = float(json.load(open(os.path.join(HERE, 'src', 'timeline.json')))['dur'])
 D = json.load(open(os.path.join(HERE, 'sfx.json')))
 DUR = float(D['dur']); EV = D['ev']; N = int(round(DUR * SR))
 tt = np.arange(N) / SR
@@ -111,9 +111,9 @@ BEAT = 60 / 92; BAR = 4 * BEAT
 CH = {'Dmaj7': ([50, 57, 61, 66], 38, 45), 'Bm7': ([47, 54, 57, 62], 35, 42), 'Gmaj7': ([55, 59, 62, 66], 31, 38),
       'A7sus': ([57, 62, 64, 67], 33, 40), 'Em7': ([52, 55, 59, 62], 40, 47), 'Dmaj9': ([54, 57, 61, 64], 38, 45)}
 CHART = ['Dmaj7', 'Bm7', 'Gmaj7', 'A7sus', 'Dmaj7', 'Bm7', 'Em7', 'A7sus']
-QUIET = [(104.6, 106.6)]
+QUIET = []
 quiet = lambda t: any(a <= t < b for a, b in QUIET)
-END = 106.6
+END = float(json.load(open(os.path.join(HERE, 'src', 'timeline.json')))['capEnd'])
 ev = []
 gpat = [[1, 3, 4, 6], [1, 3, 5, 6]]
 b = 0
@@ -135,7 +135,7 @@ for i in range(int(END / (BEAT / 2))):
 for T in (END,):
     for j, pp in enumerate(CH['Dmaj9'][0] + [69]): ev.append((T + j * 0.03, 'guitar_nylon', pp, 2.2, 0.5, -0.25 + j * 0.08, 0.7))
     ev.append((T, 'jazz_bass', 38, 2.0, 0.7, 0, 1.0))
-for t, pp in [(11, 74), (17.6, 78), (24.2, 76), (30.6, 81), (46.6, 76), (57.4, 79), (63.4, 74), (75.6, 78), (81, 76), (89.4, 81), (101, 78), (END, 81)]:
+for t, pp in [(a, (74, 78, 76, 81, 79)[i % 5]) for i, (a, _) in enumerate(json.load(open(os.path.join(HERE, 'src', 'timeline.json')))['scenes'][1:])] + [(END, 81)]:
     ev.append((t, 'vibraphone', pp, 1.4, 0.34, 0.25, 0.55))
 S.seed(11)
 music = S.render(ev, dur=FULL + 2.5, master=False)
