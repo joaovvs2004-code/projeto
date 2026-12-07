@@ -8,3 +8,6 @@ nao-abra-a-porta/*.mp4
 energetico/out/
 energetico/stills/
 energetico/sheet*.jpg
+energetico-remotion/node_modules/
+energetico-remotion/out/
+energetico-remotion/public/mix.wav
