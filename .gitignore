@@ -23,3 +23,7 @@ raio-remotion/node_modules
 raio-remotion/out/
 raio-remotion/public/narracao.wav
 __pycache__/
+
+# Oceano: dependências (link) e saídas renderizadas
+oceano-remotion/node_modules
+oceano-remotion/out/
