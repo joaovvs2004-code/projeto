@@ -11,7 +11,8 @@ const MAP = { chamado: Chamado, pergunta: Pergunta, coragem: Coragem, criaturas:
   pressao: Pressao, vida: Vida, dentes: Dentes, biolum: Biolum, impressionante: Impressionante, milhares: Milhares, naopara: Naopara, fossa: Fossa,
   cientistas: Cientistas, coragem2: Coragem2, risada: Risada, subida: Subida, comente: Comente };
 export { FPS, DUR };
-export const Video = () => (
+// semLegenda: só para gerar o quadro de 3,00 s usado na passagem da abertura (o vídeo normal não usa)
+export const Video = ({ semLegenda = false }) => (
   <AbsoluteFill style={{ background: '#000' }}>
     <Defs />
     {SC.map(s => {
@@ -19,6 +20,6 @@ export const Video = () => (
       return <Sequence key={s.name} from={f0} durationInFrames={f1 - f0}><SceneCtx.Provider value={f0 / FPS}><C /></SceneCtx.Provider></Sequence>;
     })}
     <DepthHUD />
-    <Captions />
+    {!semLegenda && <Captions />}
   </AbsoluteFill>
 );

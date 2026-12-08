@@ -14,8 +14,8 @@ export const Gancho = () => {
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <OffthreadVideo src={staticFile('monstro.mp4')} muted style={full} />
-      <OffthreadVideo src={staticFile('monstro.mp4')} muted style={{ ...full, filter: 'blur(16px) brightness(1.5) saturate(1.2)', mixBlendMode: 'screen', opacity: 0.42 }} />
-      <Img src={staticFile('still30.png')} style={{ ...full, opacity: back }} />
+      <OffthreadVideo src={staticFile('monstro.mp4')} muted style={{ ...full, filter: 'blur(18px) brightness(1.1) contrast(2.4) saturate(1.3)', mixBlendMode: 'screen', opacity: 0.55 }} />
+      <Img src={staticFile('still30_sem_legenda.png')} style={{ ...full, opacity: back }} />
       <Captions />
     </AbsoluteFill>);
 };
