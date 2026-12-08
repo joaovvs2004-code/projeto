@@ -21,7 +21,7 @@ for c in TL['cues']:
     CUES.append((t0, t1, ws, wt))
 LAST = CUES[-1]; DUR = LAST[1] + TL['end']
 SC = {}
-for i, (k, name) in enumerate(TL['scenes']): SC[name] = 0 if i == 0 else round((CUES[k][0] - 0.3) * FPS) / FPS
+for i, (k, name) in enumerate(TL['scenes']): SC[name] = 0 if i == 0 else round((CUES[k][0] - 0.05) * FPS) / FPS   # SCENE_LEAD do Video.jsx
 SC['end'] = round((LAST[1] + 0.15) * FPS) / FPS
 def A(i, u=0): return CUES[i][0] + u * (CUES[i][1] - CUES[i][0])
 def W(i, word, n=0):
@@ -124,7 +124,7 @@ put(a0, buzz(max(0.25, sY - a0)), 0.35)                             # raio vindo
 put(sY, thunder(2.6), 1.0); put(sY, boom(1.0), 0.8)
 put(h, rainbed(SC['coracao'] - h), 0.16)                            # chuva: gancho e descarga
 # ---- 2. descarga ----
-d = SC['descarga']; pS = W(2, 'procura'); hit = W(2, 'seu')
+d = SC['descarga']; pS = W(2, 'procura'); hit = W(2, 'pode')
 put(d, whoosh(0.4), 0.35); put(d + 0.4, plic(900, 0.12), 0.35)     # piscar de olhos
 put(W(2, 'uma'), plic(1500), 0.3)
 steps = 9
@@ -133,7 +133,7 @@ for k in range(steps):                                             # o raio desc
 put(pS, crackle(max(0.3, hit - pS), 40), 0.25)
 put(hit, thunder(3.0), 1.0); put(hit, zapsnd(0.5), 0.5); put(hit + 0.1, crackle(1.1, 70), 0.35)
 # ---- 3. coração ----
-c = SC['coracao']; cur = W(3, 'corrente'); chaos = W(3, 'bagunçar'); stop = W(3, 'parada')
+c = SC['coracao']; cur = W(3, 'corrente'); chaos = W(3, 'bagunçar'); stop = W(3, 'causar')
 put(c, whoosh(0.4), 0.3)
 k = 0
 while True:                                                        # batidas e bipe do monitor no pico do traçado
@@ -152,7 +152,7 @@ for i, tb in enumerate(np.arange(chaos, stop, 0.4)): put(tb, beep(1400 if i % 2 
 put(stop, beep(1000, 1.3), 0.16)                                   # linha reta (curta, abaixo da voz)
 put(stop, boom(0.8), 0.5)
 # ---- 4. sistema nervoso ----
-nv0 = SC['nervos']; nv = W(4, 'sistema'); rs = W(4, 'interromper'); rsp = W(4, 'respiração')
+nv0 = SC['nervos']; nv = W(4, 'sistema'); rs = W(4, 'interromper'); rsp = rs + 0.45
 put(nv0, whoosh(0.4), 0.3); put(nv, crackle(1.2, 50), 0.3); put(nv, zapsnd(0.3), 0.35)
 for tb in np.arange(rs - 0.4, rsp, 1.2): put(tb, breath(1.1), 0.25)
 put(rsp + 0.1, boom(0.6), 0.4); put(rsp + 0.1, glitch(0.35), 0.18)
@@ -180,7 +180,7 @@ put(sq, boom(0.7), 0.4)
 for i in range(3): put(dr + i * 0.75, thump(0.25, 45), 0.4)
 put(mm, glitch(0.4), 0.25)
 # ---- 9. socorro ----
-s9 = SC['socorro']; tc = W(10, 'Pode'); nf = W(10, 'não'); ch = A(11); ms = W(11, 'massagem')
+s9 = SC['socorro']; tc = W(10, 'Pode'); nf = W(10, 'não'); ch = A(11); ms = W(11, 'comece')
 put(s9, whoosh(0.4), 0.3); put(tc + 0.05, plic(1200, 0.1), 0.35); put(nf, plic(1700), 0.35)
 put(ch, ring(0.9), 0.5); put(ch + 1.2, ring(0.9), 0.35)
 tb = ms

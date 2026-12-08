@@ -6,9 +6,9 @@ Saída: src/timeline.json. Uso: python3 tools/plano.py"""
 import json, os
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RITMO = 17.5      # caracteres por segundo, já contando as pausas naturais de vírgula e ponto
-GAP = 0.12        # intervalo entre uma fala e a próxima
-INICIO = 0.35     # a voz entra logo depois do primeiro raio
-FIM = 1.6         # tela final depois da última palavra
+GAP = 0.1         # intervalo entre uma fala e a próxima
+INICIO = 0.3      # a voz entra logo depois do primeiro raio
+FIM = 1.3         # tela final depois da última palavra
 
 # *palavra* = destaque amarelo na legenda
 FALAS = [

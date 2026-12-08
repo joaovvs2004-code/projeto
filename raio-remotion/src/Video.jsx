@@ -27,7 +27,8 @@ const CUES = TL.cues.map(([t0, t1, text, times]) => {
 });
 const LAST = CUES[CUES.length - 1];
 export const DUR = LAST.t1 + TL.end;
-const SC = TL.scenes.map(([k, name], i) => ({ k, name, t0: i === 0 ? 0 : CUES[k].t0 - 0.3 }));
+const SCENE_LEAD = 0.05;   // a cena nova entra só um instante antes da fala dela: a anterior mostra o seu clímax até o fim
+const SC = TL.scenes.map(([k, name], i) => ({ k, name, t0: i === 0 ? 0 : CUES[k].t0 - SCENE_LEAD }));
 SC.push({ k: -1, name: 'end', t0: LAST.t1 + 0.15 });
 SC.forEach((s, i) => { s.t1 = i < SC.length - 1 ? SC[i + 1].t0 : DUR; });
 
@@ -279,7 +280,7 @@ const Hook = ({ len }) => {
 const LEAD = boltTree(540, 520, 540, 1262, 12, 18, 80, 7);
 const Descarga = ({ len }) => {
   const f = useCurrentFrame(); const t = f / FPS; const { A, W } = useAt();
-  const pS = W(2, 'procura'), hit = W(2, 'seu');
+  const pS = W(2, 'procura'), hit = W(2, 'pode');
   const steps = 9; const lp = cl01((t - pS) / Math.max(0.5, hit - pS - 0.1));
   const lead = Math.floor(lp * steps) / steps * 0.94 + (t >= hit ? 0.06 : 0);
   const hz = zap(t, hit, 1.0);
@@ -329,7 +330,7 @@ const ecgVal = (tau, c, fl) => {
 };
 const Coracao = ({ len }) => {
   const f = useCurrentFrame(); const t = f / FPS; const { A, W } = useAt();
-  const cur = W(3, 'corrente'), chaos = W(3, 'bagunçar'), stop = W(3, 'parada');
+  const cur = W(3, 'corrente'), chaos = W(3, 'bagunçar'), stop = W(3, 'causar');
   const mode = t < chaos ? 0 : t < stop ? 1 : 2;
   const beatU = ((t % 0.82) / 0.82);
   const beat = mode === 0 ? 1 + 0.07 * Math.exp(-((beatU - 0.33) ** 2) / 0.004) : mode === 1 ? 1 + Math.sin(t * 47) * 0.025 + Math.sin(t * 31) * 0.02 : 1;
@@ -446,7 +447,7 @@ const Nervos = ({ len }) => {
     <Scene bg="radial-gradient(circle at 50% 40%, #0f2a5e, #050b1f 80%)" len={len} t={t} zoom={0.04}>
       <HoloBg t={t} />
       <Vignette />
-      <Holo t={t} nerves={lerp(t, nv - 0.4, nv, 0, 1)} nervesOn={lerp(t, nv, nv + 0.3, 0, 1) * (t < rs + 0.6 ? 1 : 0.4)} lungs={lerp(t, rs - 0.5, rs - 0.1, 0, 1)} lungStop={W(4, 'respiração')} />
+      <Holo t={t} nerves={lerp(t, nv - 0.4, nv, 0, 1)} nervesOn={lerp(t, nv, nv + 0.3, 0, 1) * (t < rs + 0.6 ? 1 : 0.4)} lungs={lerp(t, rs - 0.5, rs - 0.1, 0, 1)} lungStop={rs + 0.45} />
       <TopCard from={A(4) + 0.1} to={rs} title="A corrente atinge o" value="sistema nervoso" color="#ffb703" />
       <TopCard from={rs} title="Pode até interromper a" value="respiração" color="#ff2d55" />
       <Pop at={nv + 0.2} style={{ left: 60, top: 470 }}><Pill text="cérebro" bg="#ff9ec2" color={INK} size={34} /></Pop>
@@ -612,7 +613,7 @@ const Hands = ({ y = 0 }) => <g transform={`translate(0 ${y})`}>
 </g>;
 const Socorro = ({ len }) => {
   const f = useCurrentFrame(); const t = f / FPS; const { A, W } = useAt();
-  const tc = W(10, 'Pode'), nf = W(10, 'não'), ch = A(11), ms = W(11, 'massagem');
+  const tc = W(10, 'Pode'), nf = W(10, 'não'), ch = A(11), ms = W(11, 'comece');
   const reach = lerp(t, tc - 0.4, tc + 0.1, 0, 1, Easing.out(Easing.cubic));
   const cpr = t > ms ? Math.max(0, Math.sin((t - ms) * Math.PI * 2 * 1.85)) : 0;
   const ring = t > ch && t < ms ? Math.sin(t * 60) * 6 : 0;

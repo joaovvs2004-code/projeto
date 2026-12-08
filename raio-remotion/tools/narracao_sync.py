@@ -16,7 +16,7 @@ import numpy as np
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TLP = os.path.join(H, 'src', 'timeline.json'); TL = json.load(open(TLP))
 SR = 48000; FPS = 30; HOP = 0.01
-INICIO, GAP, PAUSA_MAX = 0.35, 0.12, 0.32
+INICIO, GAP, PAUSA_MAX = 0.3, 0.1, 0.2
 W_DUR, W_GAP = 20, 2
 PRE, POS = 0.03, 0.06          # respiro mantido antes e depois de cada trecho de voz
 
@@ -64,36 +64,47 @@ def split(reg, chars):
     for k in range(K, 0, -1): i = arg[k][j]; cuts.append((i, j)); j = i
     return [reg[i:j] for i, j in reversed(cuts)]
 
-def word_times(words, segs):
+def word_times(words, segs, raw_pauses, min_pause=0.15):
     """Tempo (início, fim) de cada palavra dentro da fala já compactada. segs = trechos de voz da fala, no tempo final.
-    As pausas internas são casadas, em ordem, com as palavras que terminam em pontuação; entre elas, o tempo de voz é
-    dividido pelas letras."""
+    raw_pauses = duração ORIGINAL de cada pausa interna (antes de encurtar), para saber quais são as longas.
+    As pausas mais longas da fala (no máximo uma por pontuação) são casadas, em ordem, com a pontuação de posição mais
+    próxima; dentro de cada bloco, as palavras dividem pelas letras só o tempo em que a voz soa (pausas curtas puladas)."""
     clean = [w.replace('*', '') for w in words]
     punct = [i for i, w in enumerate(clean[:-1]) if w[-1] in ',:;.?!…']
-    # blocos de palavras separados pelas pausas internas
-    nb = len(segs)
-    if nb > 1 and punct:
-        # escolhe nb-1 fronteiras de pontuação mais próximas da posição proporcional de cada pausa
-        voiced = [s[1] - s[0] for s in segs]; cum = np.cumsum(voiced) / sum(voiced)
-        cc = np.cumsum([len(w) + 1 for w in clean]); cc = cc / cc[-1]
-        bounds = []; last = -1
-        for p in cum[:-1]:
-            cand = [i for i in punct if i > last]
-            if not cand: break
-            i = min(cand, key=lambda i: abs(cc[i] - p)); bounds.append(i); last = i
-        groups = []; a = 0
-        for b in bounds: groups.append((a, b + 1)); a = b + 1
-        groups.append((a, len(clean)))
-        # junta trechos de voz se houver menos blocos de palavras que trechos
-        while len(groups) < len(segs):
-            g = min(range(len(segs) - 1), key=lambda i: segs[i + 1][0] - segs[i][1]); segs = segs[:g] + [[segs[g][0], segs[g + 1][1]]] + segs[g + 2:]
-    else:
-        groups = [(0, len(clean))]; segs = [[segs[0][0], segs[-1][1]]]
+    pauses = [(raw_pauses[j], j) for j in range(len(segs) - 1)]
+    long_ = sorted(j for p, j in sorted(pauses, reverse=True)[:len(punct)] if p >= min_pause)
+    vl = [b - a for a, b in segs]; cv = np.concatenate([[0], np.cumsum(vl)]); V = cv[-1]
+    cc = np.cumsum([len(w) + 1 for w in clean]); cc = cc / cc[-1]
+    # casamento monotônico pausa -> pontuação (programação dinâmica, menor diferença de posição)
+    P, L = len(punct), len(long_); INF = 1e9
+    best = np.full((L + 1, P + 1), INF); best[0, :] = 0; arg = {}
+    for i in range(1, L + 1):
+        f = cv[long_[i - 1] + 1] / V
+        for k in range(i, P + 1):
+            skip = best[i, k - 1] if k > i else INF
+            take = best[i - 1, k - 1] + abs(cc[punct[k - 1]] - f)
+            if take <= skip: best[i, k] = take; arg[(i, k)] = 'take'
+            else: best[i, k] = skip; arg[(i, k)] = 'skip'
+    pairs = []; i, k = L, P
+    while i > 0 and k > 0:
+        if arg.get((i, k)) == 'take': pairs.append((long_[i - 1], punct[k - 1])); i -= 1; k -= 1
+        else: k -= 1
+    pairs.reverse()
+    # blocos: (palavras a..b) <-> (trechos sa..sb)
+    blocks = []; wa, sa = 0, 0
+    for sj, wi in pairs: blocks.append((wa, wi + 1, sa, sj + 1)); wa, sa = wi + 1, sj + 1
+    blocks.append((wa, len(clean), sa, len(segs)))
+    def at(voff, s0, s1):  # tempo absoluto de um instante de voz (sem as pausas) dentro dos trechos s0..s1
+        for j in range(s0, s1):
+            if voff <= vl[j] + 1e-9: return segs[j][0] + voff
+            voff -= vl[j]
+        return segs[s1 - 1][1]
     times = []
-    for (a, b), (s0, s1) in zip(groups, segs):
-        tot = sum(len(w) + 1 for w in clean[a:b]); acc = s0
-        for w in clean[a:b]:
-            d = (len(w) + 1) / tot * (s1 - s0); times.append([round(acc, 3), round(acc + d, 3)]); acc += d
+    for wa, wb, s0, s1 in blocks:
+        bv = cv[s1] - cv[s0]; tot = sum(len(w) + 1 for w in clean[wa:wb]); acc = 0
+        for w in clean[wa:wb]:
+            d = (len(w) + 1) / tot * bv
+            times.append([round(at(acc + 1e-6, s0, s1), 3), round(at(acc + d, s0, s1), 3)]); acc += d
     return times
 
 def main():
@@ -122,7 +133,8 @@ def main():
             seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
             chunk.append((t_next - PRE, seg)); segs_new.append([t_next, t_next + (b - a)])
         t0, t1 = segs_new[0][0], segs_new[-1][1]
-        cues.append([round(t0, 3), round(t1, 3), texts[i], word_times(texts[i].split(' '), segs_new)])
+        raw_p = [reg[j + 1][0] - reg[j][1] for j in range(len(reg) - 1)]
+        cues.append([round(t0, 3), round(t1, 3), texts[i], word_times(texts[i].split(' '), segs_new, raw_p)])
         out += chunk
         print(f'fala {i + 1:2d}: {t0:6.2f}-{t1:6.2f} s ({t1 - t0:4.2f} s, {chars[i] / (t1 - t0):4.1f} car/s, {len(reg)} trecho(s)) | {texts[i].replace("*", "")[:60]}')
         t = t1 + GAP
