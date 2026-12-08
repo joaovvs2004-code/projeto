@@ -16,3 +16,5 @@ energetico-remotion/*.mp4
 # Tadalafila: dependências e saídas renderizadas
 tadalafila-remotion/node_modules
 tadalafila-remotion/out/
+sonhos-remotion/node_modules
+sonhos-remotion/out/
