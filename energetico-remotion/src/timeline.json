@@ -1,56 +1,56 @@
 {
- "dur": 116.0,
+ "dur": 113.0,
  "scenes": [
   [
    0,
    "hook"
   ],
   [
-   11,
+   8.0,
    "intro"
   ],
   [
-   16.0,
+   13.0,
    "brain"
   ],
   [
-   22.6,
+   19.6,
    "receptor"
   ],
   [
-   29.2,
+   26.2,
    "alert"
   ],
   [
-   35.6,
+   32.6,
    "heart"
   ],
   [
-   51.6,
+   48.6,
    "bed"
   ],
   [
-   62.4,
+   59.4,
    "cycle"
   ],
   [
-   68.4,
+   65.4,
    "sugar"
   ],
   [
-   80.6,
+   77.6,
    "kids"
   ],
   [
-   86.0,
+   83.0,
    "meter"
   ],
   [
-   94.4,
+   91.4,
    "poll"
   ],
   [
-   106.0,
+   103.0,
    "end"
   ]
  ],
@@ -60,75 +60,75 @@
    "E se eu te mostrasse o que acontece dentro do seu corpo depois de um *energético?*"
   ],
   [
-   11.3,
+   8.3,
    "Eu sou o *Sr. SabeTudo* e hoje vou te explicar o que acontece no seu corpo quando você toma *energético.*"
   ],
   [
-   16.6,
+   13.6,
    "Quando você toma energético, a *cafeína* começa a agir no seu *cérebro.*"
   ],
   [
-   22.8,
+   19.8,
    "Ela *bloqueia* a *adenosina,* que ajuda o corpo a perceber o *cansaço.*"
   ],
   [
-   29.4,
+   26.4,
    "Resultado: mais *alerta,* mesmo quando o corpo precisa *descansar.*"
   ],
   [
-   35.8,
+   32.8,
    "Mas não é só o cérebro que sente os efeitos."
   ],
   [
-   40.4,
+   37.4,
    "Conforme a dose e a sensibilidade, o *coração* pode acelerar e a *pressão* subir."
   ],
   [
-   47.4,
+   44.4,
    "Algumas pessoas também sentem *palpitações.*"
   ],
   [
-   51.8,
+   48.8,
    "E o efeito da cafeína pode durar *várias horas.*"
   ],
   [
-   56.6,
+   53.6,
    "Você pode ter dificuldade para *dormir,* mesmo sentindo que o efeito passou."
   ],
   [
-   62.4,
+   59.4,
    "E dormir mal faz você acordar *cansado...* e querer mais uma *lata.*"
   ],
   [
-   68.6,
+   65.6,
    "Outro detalhe que muita gente ignora: o *açúcar.*"
   ],
   [
-   73.4,
+   70.4,
    "Algumas versões têm muito. Em excesso: *peso, cáries* e problemas *metabólicos.*"
   ],
   [
-   80.8,
+   77.8,
    "Atenção: *crianças* e *adolescentes* devem evitar bebidas energéticas."
   ],
   [
-   86.2,
+   83.2,
    "Adultos: observem a *cafeína total* do dia: café, energéticos e pré-treino."
   ],
   [
-   94.6,
+   91.6,
    "E você? Toma energético *todos os dias,* *às vezes* ou *nunca?*"
   ],
   [
-   100.2,
+   97.2,
    "Comenta aqui embaixo e compartilha com quem não começa o dia sem uma lata!"
   ],
   [
-   106.2,
+   103.2,
    "Siga o *Sr. Sabetudo* e comente: qual o *próximo item* você quer ver?"
   ]
  ],
- "capEnd": 111.6,
+ "capEnd": 108.6,
  "intro": {
   "tema": "Energético no corpo",
   "kicker": "Hoje vou te explicar"

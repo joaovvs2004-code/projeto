@@ -87,6 +87,7 @@ const Sabetudo = ({ x, y, s = 1, pose = 'idle', t0 = 0, flip = false, bubble, ho
   const green = react === 'gag' ? Math.min(1, t / 0.5) : 0;
   const flush = react === 'sweat' ? 0.5 + 0.3 * Math.sin(t * 8) : 0;
   const id = `s${Math.round(x)}_${Math.round(y)}`;
+  const mouthLvl = Math.round(Math.min(1, Math.max(0, open)) * 10);
   const Lid = ({ cx, cy }) => <g><clipPath id={`${id}l${cx}`}><circle cx={cx} cy={cy} r={27} /></clipPath>
     <rect clipPath={`url(#${id}l${cx})`} x={cx - 30} y={cy - 28} width={60} height={56 * lid} fill="#f0b996" stroke={INK} strokeWidth={lid > 0.05 ? 4 : 0} /></g>;
   return (
@@ -100,16 +101,10 @@ const Sabetudo = ({ x, y, s = 1, pose = 'idle', t0 = 0, flip = false, bubble, ho
         </defs>
         <polygon points={HAND} fill="#f2f4f7" />
         <path d="M300 520 Q340 500 375 520 L372 607 L300 607 Z" fill="#46506b" />
-        <image href={staticFile('sabetudo.png')} width={729} height={607} mask={`url(#${id}m)`} />
+        {[...Array(11)].map((_, k) => <image key={k} href={staticFile(`mouth/m${String(k).padStart(2, '0')}.png`)} width={729} height={607} mask={`url(#${id}m)`} opacity={k === mouthLvl ? 1 : 0} />)}
         <ellipse cx={440} cy={290} rx={150} ry={110} fill={`url(#${id}g)`} opacity={green} style={{ mixBlendMode: 'multiply' }} />
         <ellipse cx={330} cy={300} rx={34} ry={18} fill="#ff4d4d" opacity={flush * 0.6} /><ellipse cx={520} cy={300} rx={30} ry={16} fill="#ff4d4d" opacity={flush * 0.6} />
-        <ellipse cx={433} cy={370} rx={72} ry={36} fill="#eef0f3" />
-        <path d="M368 352 Q433 330 498 352" stroke="#c9ccd3" strokeWidth={10} fill="none" strokeLinecap="round" />
-        {react === 'gag' ? <path d="M395 372 Q410 362 425 372 Q440 382 455 372 Q470 362 478 370" stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" />
-          : open < 0.08 ? <path d="M385 362 Q433 392 482 362" stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" />
-          : <g><ellipse cx={433} cy={368} rx={36 + 14 * open} ry={6 + 26 * open} fill="#5a1f22" stroke={INK} strokeWidth={6} />
-              <rect x={410 - 6 * open} y={366 - 26 * open} width={46 + 12 * open} height={9} rx={3} fill="#fff" />
-              <ellipse cx={433} cy={368 + 18 * open} rx={20 + 6 * open} ry={6 * open} fill="#e0707a" /></g>}
+
         <Lid cx={377} cy={246} /><Lid cx={490} cy={251} />
         <g transform={`translate(${hx} ${hy}) rotate(${hr} 250 600)`}><image href={staticFile('sabetudo.png')} width={729} height={607} clipPath={`url(#${id}h)`} /></g>
         {react === 'sweat' && [0, 1, 2].map(i => { const p = ((t * 0.9 + i / 3) % 1); return <path key={i} d="M0 -22 Q16 0 0 12 Q-16 0 0 -22 Z" transform={`translate(${590 + i * 22} ${150 + p * 120}) scale(${1.2 - p * 0.4})`} fill="#7cc8ff" stroke={INK} strokeWidth={4} opacity={1 - p} />; })}
