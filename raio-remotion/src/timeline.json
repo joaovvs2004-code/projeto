@@ -1,0 +1,123 @@
+{
+ "fps": 30,
+ "end": 1.6,
+ "dur": 68.481,
+ "scenes": [
+  [
+   0,
+   "hook"
+  ],
+  [
+   2,
+   "descarga"
+  ],
+  [
+   3,
+   "coracao"
+  ],
+  [
+   4,
+   "nervos"
+  ],
+  [
+   5,
+   "pele"
+  ],
+  [
+   6,
+   "ouvido"
+  ],
+  [
+   7,
+   "surpresa"
+  ],
+  [
+   8,
+   "superficie"
+  ],
+  [
+   10,
+   "socorro"
+  ],
+  [
+   12,
+   "trovao"
+  ],
+  [
+   13,
+   "final"
+  ]
+ ],
+ "cues": [
+  [
+   0.35,
+   4.064,
+   "Um raio pode ser *cinco* *vezes* mais quente que a superfície do *Sol.*"
+  ],
+  [
+   4.184,
+   6.699,
+   "Então... o que acontece se ele *atingir* *você?*"
+  ],
+  [
+   6.819,
+   15.047,
+   "Em menos de um *piscar* *de* *olhos,* uma descarga de *milhões* *de* *volts* procura o caminho mais fácil até o chão... e esse caminho pode ser o *seu* *corpo.*"
+  ],
+  [
+   15.167,
+   22.824,
+   "O maior perigo está no *coração:* a corrente pode bagunçar os *sinais* *elétricos* que controlam os batimentos e causar uma *parada* *cardíaca.*"
+  ],
+  [
+   22.944,
+   27.116,
+   "Ela também pode atingir o *sistema* *nervoso* e até interromper a *respiração.*"
+  ],
+  [
+   27.236,
+   32.321,
+   "Na pele, podem surgir *queimaduras* e marcas em forma de *galhos,* as figuras de *Lichtenberg.*"
+  ],
+  [
+   32.441,
+   35.127,
+   "E a *onda* *de* *choque* pode até romper os *tímpanos.*"
+  ],
+  [
+   35.247,
+   39.819,
+   "Mas aqui vai a surpresa: cerca de *nove* *em* *cada* *dez* pessoas atingidas *sobrevivem.*"
+  ],
+  [
+   39.939,
+   44.796,
+   "Muitas vezes, boa parte da corrente passa *por* *fora* do corpo, pela *superfície* *da* *pele.*"
+  ],
+  [
+   44.916,
+   50.287,
+   "Mesmo assim, muitos sobreviventes ficam com *sequelas,* como *dor* *crônica* e problemas de *memória.*"
+  ],
+  [
+   50.407,
+   54.293,
+   "E se alguém for atingido? *Pode* *tocar!* O corpo *não* fica eletrificado."
+  ],
+  [
+   54.413,
+   58.299,
+   "*Chame* *ajuda* e, se a pessoa não respirar, comece a *massagem* *cardíaca.*"
+  ],
+  [
+   58.419,
+   63.447,
+   "E lembre: se você consegue ouvir o *trovão,* já está *perto* *o* *suficiente* para ser atingido."
+  ],
+  [
+   63.567,
+   66.881,
+   "Você sabia disso? *Comente* *aí* qual deve ser o *próximo* *tema!*"
+  ]
+ ]
+}
