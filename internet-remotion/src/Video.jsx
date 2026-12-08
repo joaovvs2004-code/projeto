@@ -43,7 +43,7 @@ const Apresenta = () => (<>
 </>);
 
 const Avioes = () => { const { W } = useAt(); return (<>
-  <Clip name="avioes" bloom={0.35} />
+  <Clip name="avioes" bloom={0.25} />
   <Glitch />
   <Chip at={W('avioes', 'navegação')} y={TOP} kind="ok" text="NAVEGAÇÃO PRÓPRIA" />
   <Chip at={W('avioes', 'comunicação')} y={TOP2 + 10} kind="ok" text="COMUNICAÇÃO PRÓPRIA" />
@@ -58,7 +58,7 @@ const Aeroportos = () => { const { W } = useAt(); return (<>
 </>); };
 
 const Navios = () => { const { W } = useAt(); return (<>
-  <Clip name="navios" bloom={0.35} />
+  <Clip name="navios" bloom={0.2} />
   <Glitch />
   <Chip at={W('navios', 'equipamentos')} y={TOP} kind="ok" text="EQUIPAMENTOS PRÓPRIOS" size={42} />
   <Chip at={W('navios', 'navegar')} y={TOP2} kind="ok" text="PARA NAVEGAR" size={42} />
