@@ -57,75 +57,895 @@
  "cues": [
   [
    0.6,
-   "E se eu te mostrasse o que acontece dentro do seu corpo depois de um *energético?*"
+   "Se eu te mostrasse o que acontece *dentro* *de* *você.*",
+   [
+    [
+     0.6,
+     0.72
+    ],
+    [
+     0.72,
+     0.82
+    ],
+    [
+     0.82,
+     0.9
+    ],
+    [
+     0.86,
+     1.48
+    ],
+    [
+     1.48,
+     1.56
+    ],
+    [
+     1.56,
+     1.64
+    ],
+    [
+     1.62,
+     2.12
+    ],
+    [
+     2.12,
+     2.68
+    ],
+    [
+     2.68,
+     2.88
+    ],
+    [
+     2.88,
+     3.22
+    ]
+   ]
   ],
   [
    8.3,
-   "Eu sou o *Sr. SabeTudo* e hoje vou te explicar o que acontece no seu corpo quando você toma *energético.*"
+   "Hoje vou te explicar o que acontece no seu corpo quando você toma *energético.*",
+   [
+    [
+     8.3,
+     8.58
+    ],
+    [
+     8.58,
+     8.78
+    ],
+    [
+     8.78,
+     8.9
+    ],
+    [
+     8.9,
+     9.2
+    ],
+    [
+     9.2,
+     9.4
+    ],
+    [
+     9.4,
+     9.48
+    ],
+    [
+     9.46,
+     9.88
+    ],
+    [
+     9.88,
+     10.1
+    ],
+    [
+     10.1,
+     10.24
+    ],
+    [
+     10.24,
+     10.68
+    ],
+    [
+     10.68,
+     10.96
+    ],
+    [
+     10.96,
+     11.26
+    ],
+    [
+     11.26,
+     11.56
+    ],
+    [
+     11.56,
+     12.26
+    ]
+   ]
   ],
   [
    13.6,
-   "Quando você toma energético, a *cafeína* começa a agir no seu *cérebro.*"
+   "Quando você toma *energético,* a *cafeína* começa a agir no seu *cérebro.*",
+   [
+    [
+     13.6,
+     13.74
+    ],
+    [
+     13.74,
+     14.02
+    ],
+    [
+     14.02,
+     14.3
+    ],
+    [
+     14.3,
+     15.06
+    ],
+    [
+     15.4,
+     15.5
+    ],
+    [
+     15.5,
+     15.92
+    ],
+    [
+     15.92,
+     16.22
+    ],
+    [
+     16.22,
+     16.48
+    ],
+    [
+     16.48,
+     16.78
+    ],
+    [
+     16.78,
+     16.94
+    ],
+    [
+     16.94,
+     17.1
+    ],
+    [
+     17.1,
+     17.52
+    ]
+   ]
   ],
   [
    19.8,
-   "Ela *bloqueia* a *adenosina,* que ajuda o corpo a perceber o *cansaço.*"
+   "Ela se encaixa nos *receptores* do cérebro, *bloqueando* a *adenosina,* que ajuda o corpo a perceber o resultado.",
+   [
+    [
+     19.8,
+     19.96
+    ],
+    [
+     19.96,
+     20.12
+    ],
+    [
+     20.12,
+     20.56
+    ],
+    [
+     20.56,
+     20.72
+    ],
+    [
+     20.72,
+     21.38
+    ],
+    [
+     21.38,
+     21.56
+    ],
+    [
+     21.56,
+     22.06
+    ],
+    [
+     22.28,
+     22.8
+    ],
+    [
+     22.8,
+     22.94
+    ],
+    [
+     22.94,
+     23.62
+    ],
+    [
+     23.86,
+     23.94
+    ],
+    [
+     23.92,
+     24.16
+    ],
+    [
+     24.16,
+     24.28
+    ],
+    [
+     24.28,
+     24.56
+    ],
+    [
+     24.56,
+     24.7
+    ],
+    [
+     24.7,
+     25.06
+    ],
+    [
+     25.06,
+     25.26
+    ],
+    [
+     25.26,
+     25.86
+    ]
+   ]
   ],
   [
    26.4,
-   "Resultado: mais *alerta,* mesmo quando o corpo precisa *descansar.*"
+   "Mais *alerta,* mesmo que o corpo precise *descansar.*",
+   [
+    [
+     26.4,
+     26.62
+    ],
+    [
+     26.62,
+     27.22
+    ],
+    [
+     27.52,
+     27.92
+    ],
+    [
+     27.92,
+     28.14
+    ],
+    [
+     28.14,
+     28.24
+    ],
+    [
+     28.24,
+     28.5
+    ],
+    [
+     28.5,
+     28.88
+    ],
+    [
+     28.88,
+     29.54
+    ]
+   ]
   ],
   [
    32.8,
-   "Mas não é só o cérebro que sente os efeitos."
+   "Mas não é só o cérebro que sente os efeitos.",
+   [
+    [
+     32.8,
+     33.02
+    ],
+    [
+     33.02,
+     33.28
+    ],
+    [
+     33.28,
+     33.46
+    ],
+    [
+     33.46,
+     33.58
+    ],
+    [
+     33.58,
+     33.72
+    ],
+    [
+     33.72,
+     34.16
+    ],
+    [
+     34.16,
+     34.32
+    ],
+    [
+     34.32,
+     34.54
+    ],
+    [
+     34.54,
+     34.7
+    ],
+    [
+     34.7,
+     35.08
+    ]
+   ]
   ],
   [
    37.4,
-   "Conforme a dose e a sensibilidade, o *coração* pode acelerar e a *pressão* subir."
+   "Conforme a dose e a sensibilidade, o *coração* pode acelerar e a *pressão* subir.",
+   [
+    [
+     37.4,
+     37.8
+    ],
+    [
+     37.8,
+     38.0
+    ],
+    [
+     38.0,
+     38.4
+    ],
+    [
+     38.4,
+     38.58
+    ],
+    [
+     38.58,
+     38.66
+    ],
+    [
+     38.62,
+     39.42
+    ],
+    [
+     39.8,
+     39.88
+    ],
+    [
+     39.86,
+     40.1
+    ],
+    [
+     40.1,
+     40.4
+    ],
+    [
+     40.4,
+     41.06
+    ],
+    [
+     41.06,
+     41.3
+    ],
+    [
+     41.3,
+     41.38
+    ],
+    [
+     41.38,
+     41.7
+    ],
+    [
+     41.7,
+     42.02
+    ]
+   ]
   ],
   [
    44.4,
-   "Algumas pessoas também sentem *palpitações.*"
+   "Algumas pessoas também sentem *palpitações.*",
+   [
+    [
+     44.4,
+     44.75
+    ],
+    [
+     44.75,
+     45.11
+    ],
+    [
+     45.11,
+     45.47
+    ],
+    [
+     45.47,
+     45.89
+    ],
+    [
+     45.89,
+     46.67
+    ]
+   ]
   ],
   [
    48.8,
-   "E o efeito da cafeína pode durar *várias horas.*"
+   "E o efeito da *cafeína* pode durar *várias* *horas.*",
+   [
+    [
+     48.8,
+     48.9
+    ],
+    [
+     48.9,
+     48.98
+    ],
+    [
+     48.98,
+     49.3
+    ],
+    [
+     49.3,
+     49.48
+    ],
+    [
+     49.48,
+     49.98
+    ],
+    [
+     49.98,
+     50.32
+    ],
+    [
+     50.32,
+     50.68
+    ],
+    [
+     50.68,
+     51.18
+    ],
+    [
+     51.18,
+     51.52
+    ]
+   ]
   ],
   [
    53.6,
-   "Você pode ter dificuldade para *dormir,* mesmo sentindo que o efeito passou."
+   "Você pode ter dificuldade para *dormir,* mesmo que o efeito do energético tenha passado.",
+   [
+    [
+     53.6,
+     53.84
+    ],
+    [
+     53.84,
+     54.04
+    ],
+    [
+     54.04,
+     54.3
+    ],
+    [
+     54.3,
+     54.9
+    ],
+    [
+     54.9,
+     55.18
+    ],
+    [
+     55.18,
+     55.44
+    ],
+    [
+     55.84,
+     56.18
+    ],
+    [
+     56.18,
+     56.4
+    ],
+    [
+     56.4,
+     56.5
+    ],
+    [
+     56.5,
+     56.8
+    ],
+    [
+     56.8,
+     56.96
+    ],
+    [
+     56.96,
+     57.52
+    ],
+    [
+     57.52,
+     57.72
+    ],
+    [
+     57.72,
+     58.18
+    ]
+   ]
   ],
   [
    59.4,
-   "E dormir mal faz você acordar *cansado...* e querer mais uma *lata.*"
+   "E o sono ruim faz você acordar *cansado* e querer mais uma *lata* de energético.",
+   [
+    [
+     59.4,
+     59.54
+    ],
+    [
+     59.49,
+     59.58
+    ],
+    [
+     59.58,
+     59.76
+    ],
+    [
+     59.76,
+     60.14
+    ],
+    [
+     60.14,
+     60.54
+    ],
+    [
+     60.54,
+     60.78
+    ],
+    [
+     60.78,
+     61.18
+    ],
+    [
+     61.18,
+     61.92
+    ],
+    [
+     61.92,
+     62.52
+    ],
+    [
+     62.52,
+     62.74
+    ],
+    [
+     62.74,
+     63.14
+    ],
+    [
+     63.14,
+     63.34
+    ],
+    [
+     63.34,
+     63.64
+    ],
+    [
+     63.64,
+     63.78
+    ],
+    [
+     63.78,
+     64.36
+    ]
+   ]
   ],
   [
    65.6,
-   "Outro detalhe que muita gente ignora: o *açúcar.*"
+   "Outro detalhe que muita gente ignora: o *açúcar.*",
+   [
+    [
+     65.6,
+     65.84
+    ],
+    [
+     65.84,
+     66.3
+    ],
+    [
+     66.3,
+     66.44
+    ],
+    [
+     66.44,
+     66.82
+    ],
+    [
+     66.82,
+     67.14
+    ],
+    [
+     67.14,
+     67.62
+    ],
+    [
+     68.14,
+     68.24
+    ],
+    [
+     68.24,
+     68.72
+    ]
+   ]
   ],
   [
    70.4,
-   "Algumas versões têm muito. Em excesso: *peso, cáries* e problemas *metabólicos.*"
+   "Algumas versões têm muito *açúcar.* Em excesso: *peso,* *cáries* e problemas *metabólicos.*",
+   [
+    [
+     70.4,
+     70.78
+    ],
+    [
+     70.78,
+     71.14
+    ],
+    [
+     71.14,
+     71.48
+    ],
+    [
+     71.48,
+     71.9
+    ],
+    [
+     71.9,
+     72.42
+    ],
+    [
+     72.88,
+     73.02
+    ],
+    [
+     73.02,
+     73.58
+    ],
+    [
+     73.82,
+     74.2
+    ],
+    [
+     74.56,
+     75.0
+    ],
+    [
+     75.0,
+     75.24
+    ],
+    [
+     75.24,
+     75.62
+    ],
+    [
+     75.62,
+     76.5
+    ]
+   ]
   ],
   [
    77.8,
-   "Atenção: *crianças* e *adolescentes* devem evitar bebidas energéticas."
+   "*Atenção:* *crianças* e *adolescentes* devem evitar bebidas energéticas.",
+   [
+    [
+     77.8,
+     78.26
+    ],
+    [
+     78.82,
+     79.16
+    ],
+    [
+     79.16,
+     79.42
+    ],
+    [
+     79.42,
+     80.12
+    ],
+    [
+     80.12,
+     80.42
+    ],
+    [
+     80.42,
+     80.88
+    ],
+    [
+     80.88,
+     81.34
+    ],
+    [
+     81.34,
+     82.08
+    ]
+   ]
   ],
   [
    83.2,
-   "Adultos: observem a *cafeína total* do dia: café, energéticos e pré-treino."
+   "Adultos: observem o *limite* de *cafeína* do dia: café, energéticos e pré-treino.",
+   [
+    [
+     83.2,
+     83.81
+    ],
+    [
+     84.29,
+     84.85
+    ],
+    [
+     84.85,
+     84.93
+    ],
+    [
+     84.93,
+     85.21
+    ],
+    [
+     85.21,
+     85.43
+    ],
+    [
+     85.43,
+     85.89
+    ],
+    [
+     85.89,
+     86.05
+    ],
+    [
+     86.05,
+     86.31
+    ],
+    [
+     86.65,
+     87.07
+    ],
+    [
+     87.39,
+     88.07
+    ],
+    [
+     88.07,
+     88.35
+    ],
+    [
+     88.35,
+     88.87
+    ]
+   ]
   ],
   [
    91.6,
-   "E você? Toma energético *todos os dias,* *às vezes* ou *nunca?*"
+   "E você? Toma energético *todos* *os* *dias,* *às* *vezes* ou *nunca?*",
+   [
+    [
+     91.6,
+     91.69
+    ],
+    [
+     91.69,
+     91.93
+    ],
+    [
+     92.57,
+     92.65
+    ],
+    [
+     92.65,
+     93.25
+    ],
+    [
+     93.25,
+     93.47
+    ],
+    [
+     93.47,
+     93.77
+    ],
+    [
+     93.77,
+     94.09
+    ],
+    [
+     94.45,
+     94.67
+    ],
+    [
+     94.67,
+     95.07
+    ],
+    [
+     95.07,
+     95.61
+    ],
+    [
+     95.61,
+     95.89
+    ]
+   ]
   ],
   [
    97.2,
-   "Comenta aqui embaixo e compartilha com quem não começa o dia sem uma lata!"
+   "Comenta aqui e compartilha com quem precisa saber o dia a dia.",
+   [
+    [
+     97.2,
+     97.49
+    ],
+    [
+     97.49,
+     97.79
+    ],
+    [
+     97.79,
+     98.09
+    ],
+    [
+     98.09,
+     98.67
+    ],
+    [
+     98.67,
+     98.79
+    ],
+    [
+     98.79,
+     99.01
+    ],
+    [
+     99.01,
+     99.41
+    ],
+    [
+     99.41,
+     99.83
+    ],
+    [
+     99.83,
+     99.99
+    ],
+    [
+     99.99,
+     100.17
+    ],
+    [
+     100.17,
+     100.27
+    ],
+    [
+     100.27,
+     100.45
+    ]
+   ]
   ],
   [
    103.2,
-   "Siga o *Sr. Sabetudo* e comente: qual o *próximo item* você quer ver?"
+   "Siga o *Sr.* *SabeTudo!*",
+   [
+    [
+     103.2,
+     103.52
+    ],
+    [
+     103.52,
+     103.62
+    ],
+    [
+     103.62,
+     103.78
+    ],
+    [
+     103.78,
+     104.28
+    ]
+   ]
   ]
  ],
  "capEnd": 108.6,

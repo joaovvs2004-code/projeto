@@ -11,6 +11,8 @@ const lerp = (t, a, b, c, d, ease) => interpolate(t, [a, b], [c, d], { ...clamp,
 
 // ---------- helpers ----------
 const useT = () => useCurrentFrame() / FPS;
+// início (em segundos) da cena em que o componente está: dentro de uma Sequence o quadro é local à cena
+const SceneCtx = React.createContext(0);
 const pop = (frame, at, fps = FPS) => spring({ frame: frame - at * fps, fps, config: { damping: 11, stiffness: 160, mass: 0.7 } });
 
 const Pop = ({ at = 0, children, style, from = 0 }) => {
@@ -64,20 +66,20 @@ const vowels = w => Math.max(1, (w.match(/[aeiouáéíóúâêôãõà]+/gi) || 
 const talkAt = t => {
   const cue = words.find(c => t >= c.t0 && t < c.t1); if (!cue) return 0;
   for (let i = 0; i < cue.ws.length; i++) {
-    const o = cue.ws[i], end = i < cue.ws.length - 1 ? cue.ws[i + 1].t : o.t + 0.35;
+    const o = cue.ws[i], end = o.e !== undefined ? o.e : i < cue.ws.length - 1 ? cue.ws[i + 1].t : o.t + 0.35;
     if (t >= o.t && t < end) { const u = (t - o.t) / (end - o.t); return Math.abs(Math.sin(Math.PI * vowels(o.w) * Math.min(1, u * 1.15))); }
   }
   return 0;
 };
 const Sabetudo = ({ x, y, s = 1, pose = 'idle', t0 = 0, flip = false, bubble, hold, react, talk = true }) => {
-  const f = useCurrentFrame(); const T = f / FPS; const t = T - t0;
+  const f = useCurrentFrame(); const off = React.useContext(SceneCtx); const T = f / FPS; const t = T - t0;
   const enter = spring({ frame: f - t0 * FPS, fps: FPS, config: { damping: 10, stiffness: 120 } });
   const leave = hold ? spring({ frame: f - (t0 + hold) * FPS, fps: FPS, config: { damping: 14 } }) : 0;
   const bob = Math.sin(t * 3.4) * 10;
   const shake = react === 'serious' ? Math.sin(t * 14) * 3 * Math.max(0, Math.sin(t * 1.2)) : react === 'gag' ? Math.sin(t * 22) * 1.5 : 0;
   const sway = Math.sin(t * 1.7) * (pose === 'wave' ? 5 : 2) + shake;
   const W = 729 * s, H = 607 * s;
-  const open = react === 'gag' ? 0 : react === 'sleepy' ? 0.15 + 0.85 * Math.max(0, Math.sin(t * 1.4)) ** 3 : talk ? talkAt(T) : 0;
+  const open = react === 'gag' ? 0 : react === 'sleepy' ? 0.15 + 0.85 * Math.max(0, Math.sin(t * 1.4)) ** 3 : talk ? talkAt(T + off) : 0;
   let hr = Math.sin(t * 4.2) * 3 + open * 7, hx = 0, hy = 0;
   if (pose === 'wave') hr = -18 + Math.sin(t * 9) * 14;
   if (pose === 'down') hr = 14 + Math.sin(t * 6) * 6;
@@ -134,9 +136,10 @@ const Can = ({ x = 0, y = 0, s = 1, open = false, inline = false, rot = 0 }) => 
 };
 
 // ---------- captions: word by word ----------
-const words = TL.cues.map(([t0, text], i) => {
+const words = TL.cues.map(([t0, text, times], i) => {
   const t1 = i < TL.cues.length - 1 ? TL.cues[i + 1][0] - 0.2 : TL.capEnd;
   const ws = text.split(' ').map(w => ({ w: w.replace(/\*/g, ''), hot: w.includes('*') }));
+  if (times) { ws.forEach((o, k) => { o.t = times[k][0]; o.e = times[k][1]; }); return { t0, t1, ws }; }
   const tot = ws.reduce((a, b) => a + b.w.length + 3, 0);
   const span = Math.min(t1 - t0, tot / 13);
   let acc = t0;
@@ -442,7 +445,8 @@ export const Video = () => {
     <AbsoluteFill style={{ background: '#000' }}>
       {sc.map(([t0, name], i) => {
         const t1 = i < sc.length - 1 ? sc[i + 1][0] : DUR;
-        return <Sequence key={name} from={Math.round(t0 * FPS)} durationInFrames={Math.round((t1 - t0) * FPS)}><Shot C={SCENES[name]} len={t1 - t0} /></Sequence>;
+        const from = Math.round(t0 * FPS);
+        return <Sequence key={name} from={from} durationInFrames={Math.round((t1 - t0) * FPS)}><SceneCtx.Provider value={from / FPS}><Shot C={SCENES[name]} len={t1 - t0} /></SceneCtx.Provider></Sequence>;
       })}
       <Captions />
       <Audio src={staticFile('mix.wav')} />

@@ -11,6 +11,7 @@ energetico/sheet*.jpg
 energetico-remotion/node_modules/
 energetico-remotion/out/
 energetico-remotion/public/mix.wav
+energetico-remotion/public/narracao.wav
 energetico-remotion/*.mp4
 
 # Tadalafila: dependências e saídas renderizadas
