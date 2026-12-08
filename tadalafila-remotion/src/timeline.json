@@ -1,0 +1,72 @@
+{
+ "dur": 77.0,
+ "capEnd": 76.6,
+ "scenes": [
+  [
+   0,
+   "hook"
+  ],
+  [
+   12.0,
+   "oque"
+  ],
+  [
+   30.0,
+   "beneficio"
+  ],
+  [
+   40.0,
+   "efeitos"
+  ],
+  [
+   60.0,
+   "alerta"
+  ]
+ ],
+ "cues": [
+  [
+   0.6,
+   "Você sabe o que acontece quando toma *tadalafila?*"
+  ],
+  [
+   5.9,
+   "Muita gente ouve falar, mas nem sempre sabe o que ela faz no corpo."
+  ],
+  [
+   12.0,
+   "É usada principalmente na *disfunção erétil:* ela aumenta o *fluxo de sangue* quando há estímulo sexual."
+  ],
+  [
+   21.2,
+   "Seu efeito pode durar até *36 horas,* mas isso não significa ficar 36 horas em ereção."
+  ],
+  [
+   30.6,
+   "Em alguns casos, também alivia sintomas urinários do *aumento benigno da próstata.*"
+  ],
+  [
+   40.6,
+   "Efeitos comuns: *dor de cabeça, rubor, nariz entupido, indigestão* e *dores musculares.*"
+  ],
+  [
+   50.0,
+   "Com *nitratos,* remédios para o coração, pode causar uma *queda perigosa da pressão.*"
+  ],
+  [
+   60.4,
+   "Uma ereção que dura *4 horas ou mais* é *emergência médica.*"
+  ],
+  [
+   67.0,
+   "Não use sem orientação médica."
+  ],
+  [
+   71.0,
+   "Você sabia disso? Qual assunto o Sr. SabeTudo deve investigar?"
+  ]
+ ],
+ "intro": {
+  "tema": "Tadalafila",
+  "kicker": ""
+ }
+}
