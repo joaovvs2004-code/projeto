@@ -137,9 +137,10 @@ const Can = ({ x = 0, y = 0, s = 1, open = false, inline = false, rot = 0 }) => 
 
 // ---------- captions: word by word ----------
 const words = TL.cues.map(([t0, text, times], i) => {
-  const t1 = i < TL.cues.length - 1 ? TL.cues[i + 1][0] - 0.2 : TL.capEnd;
+  let t1 = i < TL.cues.length - 1 ? TL.cues[i + 1][0] - 0.2 : TL.capEnd;
   const ws = text.split(' ').map(w => ({ w: w.replace(/\*/g, ''), hot: w.includes('*') }));
-  if (times) { ws.forEach((o, k) => { o.t = times[k][0]; o.e = times[k][1]; }); return { t0, t1, ws }; }
+  // a legenda sai logo após a última palavra falada: nunca fica na tela cruzando um corte de cena
+  if (times) { ws.forEach((o, k) => { o.t = times[k][0]; o.e = times[k][1]; }); t1 = Math.min(t1, times[times.length - 1][1] + 0.25); return { t0, t1, ws }; }
   const tot = ws.reduce((a, b) => a + b.w.length + 3, 0);
   const span = Math.min(t1 - t0, tot / 13);
   let acc = t0;
