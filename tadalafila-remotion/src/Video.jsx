@@ -163,100 +163,140 @@ const Captions = () => {
 
 // ---------- scenes ----------
 
-// ---------- cenas (tadalafila) ----------
+// ---------- cenas (tadalafila, versão dinâmica) ----------
 const useTT = () => useCurrentFrame() / FPS;
-const Scene = ({ bg, children }) => <AbsoluteFill style={{ background: bg }}>{children}</AbsoluteFill>;
+const Rays = ({ t, c1 = '#ffd23f', c2 = '#ff7a3d', n = 16 }) => (
+  <svg width={1080} height={1920} style={{ position: 'absolute', transform: `rotate(${t * 18}deg) scale(1.6)`, transformOrigin: '540px 760px' }}>
+    {[...Array(n)].map((_, i) => <path key={i} d="M540 760 L1400 0 L1400 200 Z" fill={i % 2 ? c1 : c2} opacity={0.18} transform={`rotate(${i * (360 / n)} 540 760)`} />)}
+  </svg>);
+const Burst = ({ t0 = 0, t, color = '#fff' }) => {
+  const k = Math.max(0, Math.min(1, (t - t0) / 0.6));
+  return <svg width={1080} height={1920} style={{ position: 'absolute', opacity: 1 - k }}>
+    {[...Array(14)].map((_, i) => { const a = i / 14 * Math.PI * 2; const r = 200 + k * 900;
+      return <line key={i} x1={540 + Math.cos(a) * 180} y1={760 + Math.sin(a) * 180} x2={540 + Math.cos(a) * r} y2={760 + Math.sin(a) * r} stroke={color} strokeWidth={14} strokeLinecap="round" />; })}
+  </svg>;
+};
+const Scene = ({ bg, children, len, t }) => {
+  const z = 1 + 0.04 * Math.min(1, t / Math.max(len, 1));
+  return <AbsoluteFill style={{ background: bg, overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', inset: 0, transform: `scale(${z})`, transformOrigin: '50% 50%' }}>{children}</div>
+  </AbsoluteFill>;
+};
 
-const Hook = () => {
-  const t = useTT();
+const Hook = ({ len }) => {
+  const t = useTT(); const f = useCurrentFrame();
+  const shake = t > 0.9 && t < 1.6 ? Math.sin(t * 60) * 10 : 0;
   return (
-    <Scene bg="radial-gradient(circle at 50% 35%, #1b7a86, #0a3840 72%)">
-      <svg width={1080} height={1920} style={{ position: 'absolute' }}>
-        {[...Array(36)].map((_, i) => <circle key={i} cx={(i * 263) % 1080} cy={(i * 487) % 1300} r={2 + (i % 3)} fill="#fff" opacity={0.25 + 0.35 * Math.abs(Math.sin(t * 2 + i))} />)}
-        <g transform={`translate(540 760) rotate(${t * 70}) scale(${Math.max(0.35, 1 - Math.max(0, t - 4) * 0.12)})`}>
-          <rect x={-150} y={-70} width={300} height={140} rx={70} fill="#ffbf47" stroke={INK} strokeWidth={8} />
-          <rect x={0} y={-70} width={150} height={140} rx={70} fill="#fff" stroke={INK} strokeWidth={8} />
-        </g>
-        <g opacity={Math.min(1, Math.max(0, (t - 4) / 1.2))} transform="translate(540 760)">
-          <circle r={240} fill="none" stroke="#e63946" strokeWidth={34} />
-          <circle r={160} fill="none" stroke="#2ec4b6" strokeWidth={10} strokeDasharray="30 22" strokeDashoffset={-t * 120} />
-        </g>
-      </svg>
-      <Pop at={0.3} style={{ left: 290, top: 170 }}><Pill text="Tadalafila" bg="#ffbf47" color={INK} size={70} /></Pop>
-      <Sabetudo x={540} y={1700} s={0.9} pose={t > 4.2 ? 'point' : 'wave'} t0={1.0} />
+    <Scene bg="radial-gradient(circle at 50% 40%, #ff5a36, #7a0f3a 80%)" len={len} t={t}>
+      <Rays t={t} />
+      <Burst t={t} t0={0.3} color="#ffd23f" />
+      <div style={{ position: 'absolute', left: 0, width: 1080, top: 330, transform: `translateX(${shake}px) scale(${0.2 + 0.8 * Math.min(1, pop(f, 0.15))})`, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 150, color: '#ffd23f', WebkitTextStroke: `16px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 16px 0 ${INK}`, lineHeight: 1 }}>TADALAFILA</div>
+      <Pop at={1.0} style={{ left: 170, top: 680 }}><Pill text="você já ouviu falar?" bg="#fff" color={INK} size={54} /></Pop>
+      <Sabetudo x={540} y={1760} s={0.95} pose="point" t0={0.5} />
     </Scene>);
 };
 
-const OQue = () => {
+const OQue = ({ len }) => {
   const t = useTT();
-  const speed = 60 + 90 * Math.min(1, t / 7);
-  const d = 'M200 820 L880 820 L880 1180 L200 1180 Z';
+  const speed = 80 + 220 * Math.min(1, t / 6);
+  const d = 'M190 820 L890 820 L890 1200 L190 1200 Z';
+  const beat = 1 + 0.07 * Math.abs(Math.sin(t * Math.PI * 2.4));
   return (
-    <Scene bg="linear-gradient(#e9fbf8, #b9ece6)">
+    <Scene bg="linear-gradient(160deg, #00b4a6, #0a4f7a)" len={len} t={t}>
+      <Rays t={t} c1="#2ec4b6" c2="#00a6d6" n={12} />
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
-        <path d={d} fill="none" stroke={INK} strokeWidth={56} strokeLinejoin="round" />
-        <path d={d} fill="none" stroke="#e63946" strokeWidth={40} strokeLinejoin="round" />
-        <path d={d} fill="none" stroke="#fff" strokeWidth={12} strokeDasharray="18 60" strokeDashoffset={-t * speed} strokeLinejoin="round" />
-        <g transform="translate(540 1400)">
-          <circle r={130} fill="#fff" stroke={INK} strokeWidth={8} />
-          <line x1={0} y1={0} x2={0} y2={-100} stroke={INK} strokeWidth={12} strokeLinecap="round" transform={`rotate(${t * 60})`} />
+        <path d={d} fill="none" stroke={INK} strokeWidth={60} strokeLinejoin="round" />
+        <path d={d} fill="none" stroke="#e63946" strokeWidth={44} strokeLinejoin="round" />
+        <path d={d} fill="none" stroke="#fff" strokeWidth={14} strokeDasharray="22 70" strokeDashoffset={-t * speed} strokeLinejoin="round" />
+        <g transform={`translate(540 1010) scale(${beat})`}>
+          <circle r={70} fill="#ff4d6d" stroke={INK} strokeWidth={8} />
+        </g>
+        <g transform="translate(540 1420)">
+          <circle r={120} fill="#fff" stroke={INK} strokeWidth={10} />
+          <line x1={0} y1={0} x2={0} y2={-96} stroke={INK} strokeWidth={14} strokeLinecap="round" transform={`rotate(${t * 240})`} />
           <circle r={10} fill={INK} />
         </g>
       </svg>
-      <Pop at={1.0} style={{ left: 200, top: 280 }}><Card title="Efeito" value="fluxo ↑" color="#e63946" sub="mais sangue quando há estímulo" w={720} /></Pop>
-      <Pop at={13.0} style={{ left: 390, top: 1510 }}><Pill text="36 horas" bg="#ffbf47" color={INK} size={60} /></Pop>
-      <Sabetudo x={820} y={1700} s={0.8} pose="point" flip hold={4.2} t0={8.2} bubble="Calma!" />
+      <Pop at={0.3} style={{ left: 170, top: 220 }}><Card title="Efeito" value="fluxo ↑" color="#e63946" sub="mais sangue no local" w={740} /></Pop>
+      <Pop at={4.0} style={{ left: 380, top: 1560 }}><Pill text="36 horas!" bg="#ffd23f" color={INK} size={64} /></Pop>
+      <Sabetudo x={860} y={1760} s={0.7} pose="point" flip hold={6} t0={2.5} bubble="Atenção!" />
     </Scene>);
 };
 
-const Beneficio = () => {
+const Beneficio = ({ len }) => {
   const t = useTT();
-  const br = 1 + 0.03 * Math.sin(t * 2.2);
+  const br = 1 + 0.06 * Math.sin(t * 3.4);
   return (
-    <Scene bg="linear-gradient(#e6f4f8, #c4e3ec)">
+    <Scene bg="linear-gradient(160deg, #ffd23f, #ff8a3d)" len={len} t={t}>
+      <Rays t={t} c1="#fff3b0" c2="#ffb703" n={14} />
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
-        <ellipse cx={380} cy={1200} rx={190} ry={220} fill="#9ad9e6" stroke={INK} strokeWidth={8} />
-        <g transform={`translate(640 1220) scale(${br})`}>
-          <circle r={110} fill="#ffbf47" stroke={INK} strokeWidth={8} />
-          <circle r={40} fill="#f29f05" stroke={INK} strokeWidth={6} />
+        <ellipse cx={360} cy={1180} rx={200} ry={230} fill="#7fd6e8" stroke={INK} strokeWidth={10} transform={`scale(${br})`} style={{ transformOrigin: '360px 1180px' }} />
+        <g transform={`translate(640 1220) scale(${1 + 0.1 * Math.sin(t * 4)})`}>
+          <circle r={120} fill="#ff4d6d" stroke={INK} strokeWidth={10} />
+          <circle r={44} fill="#ffd23f" stroke={INK} strokeWidth={8} />
         </g>
-        <path d="M640 1330 Q610 1420 520 1440" stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />
+        {[...Array(8)].map((_, i) => <circle key={i} cx={150 + ((i * 130 + t * 60) % 800)} cy={520 + (i * 170) % 500} r={10} fill="#fff" opacity={0.8} />)}
       </svg>
-      <Pop at={0.4} style={{ left: 150, top: 260 }}><Card title="Em alguns casos" value="sintomas urinários" color="#1f7a8c" sub="por aumento benigno da próstata" w={780} /></Pop>
-      <Pop at={3.0} style={{ left: 230, top: 1520 }}><Pill text="bexiga" bg="#fff" color={INK} size={44} /></Pop>
-      <Pop at={4.0} style={{ left: 560, top: 1520 }}><Pill text="próstata" bg="#fff" color={INK} size={44} /></Pop>
-      <Sabetudo x={860} y={1700} s={0.7} pose="point" flip talk />
+      <Pop at={0.2} style={{ left: 130, top: 240 }}><Card title="Também alivia" value="sintomas urinários" color="#e63946" sub="do aumento benigno da próstata" w={820} /></Pop>
+      <Pop at={1.5} style={{ left: 230, top: 1500 }}><Pill text="bexiga" bg="#fff" color={INK} size={46} /></Pop>
+      <Pop at={2.3} style={{ left: 540, top: 1500 }}><Pill text="próstata" bg="#fff" color={INK} size={46} /></Pop>
+      <Sabetudo x={880} y={1800} s={0.55} pose="point" flip />
     </Scene>);
 };
 
-const Efeitos = () => {
+const Efeitos = ({ len }) => {
   const t = useTT();
   const items = ['Dor de cabeça', 'Rubor', 'Nariz entupido', 'Indigestão', 'Dores musculares'];
-  const y = lerp(t, 6.0, 9.0, 1300, 1520);
+  const flick = 0.85 + 0.15 * Math.sin(t * 30);
+  const drawn = Math.min(1, Math.max(0, (t - 4.5) / 2.5));
   return (
-    <Scene bg="radial-gradient(circle at 50% 30%, #6b2030, #1d0b10 75%)">
-      {items.map((s, i) => <Pop key={s} at={0.5 + i * 0.9} style={{ left: 90 + (i % 2) * 420, top: 330 + Math.floor(i / 2) * 150 }}><Pill text={s} bg="#ffbf47" color={INK} size={38} /></Pop>)}
+    <Scene bg="radial-gradient(circle at 50% 30%, #ff3d3d, #3b0a14 80%)" len={len} t={t}>
+      <Rays t={t} c1="#ff7a3d" c2="#7a0f3a" n={12} />
+      {items.map((s, i) => <Pop key={s} at={0.3 + i * 0.6} style={{ left: 80 + (i % 2) * 460, top: 300 + Math.floor(i / 2) * 140 + (i === 4 ? 0 : 0), transform: `rotate(${(i % 2 ? 4 : -4)}deg)` }}><Pill text={s} bg="#ffd23f" color={INK} size={44} /></Pop>)}
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
-        <rect x={120} y={1260} width={840} height={300} rx={30} fill="#fff" stroke={INK} strokeWidth={8} />
-        <polyline points={`160,1320 420,1320 560,${y - 260 + 260} 900,${y}`} fill="none" stroke="#e63946" strokeWidth={14} strokeLinejoin="round" />
+        <rect x={110} y={1200} width={860} height={320} rx={36} fill="#fff" stroke={INK} strokeWidth={10} />
+        <polyline points="150,1260 420,1260 540,1270 900,1480" fill="none" stroke="#e63946" strokeWidth={16} strokeLinejoin="round" strokeLinecap="round"
+          strokeDasharray={1000} strokeDashoffset={1000 * (1 - drawn)} />
       </svg>
-      <Pop at={6.0} style={{ left: 300, top: 1200 }}><Pill text="Nitratos ⚠" bg="#e63946" color="#fff" size={56} /></Pop>
-      <Sabetudo x={860} y={1760} s={0.55} pose="point" react="serious" />
+      <Pop at={6.0} style={{ left: 260, top: 1120, transform: `scale(${flick})` }}><Pill text="Nitratos ⚠" bg="#e63946" color="#fff" size={62} /></Pop>
+      <Sabetudo x={860} y={1800} s={0.5} pose="point" react="serious" flip />
     </Scene>);
 };
 
-const Alerta = () => {
+const Alerta = ({ len }) => {
   const t = useTT();
+  const flash = Math.floor(t * 4) % 2 === 0;
+  const shake = Math.sin(t * 40) * 8 * Math.max(0, 1 - t / 3);
   return (
-    <Scene bg="radial-gradient(circle at 50% 35%, #1b7a86, #0a3840 72%)">
-      <Pop at={0.2} style={{ left: 120, top: 220 }}><Card title="Ereção acima de" value="4 horas" color="#e63946" sub="é emergência médica: procure atendimento" w={840} /></Pop>
-      <Sabetudo x={540} y={1700} s={0.9} pose={t > 11.5 ? 'point' : 'idle'} react={t > 11.5 ? undefined : 'serious'} t0={0} />
-      {t > 11.8 && <Pop at={11.8} style={{ left: 120, top: 1500 }}><Pill text="Siga o Sr. SabeTudo" bg="#ffbf47" color={INK} size={56} /></Pop>}
+    <Scene bg={flash ? 'linear-gradient(#ffb703, #ff5a36)' : 'linear-gradient(#e63946, #3b0a14)'} len={len} t={t}>
+      <Rays t={t} c1="#fff" c2="#ffd23f" n={10} />
+      <div style={{ position: 'absolute', left: 0, width: 1080, top: 220, transform: `translateX(${shake}px)` }}>
+        <Pop at={0.1} style={{ left: 120, top: 0 }}><Card title="Ereção acima de" value="4 horas" color="#e63946" sub="é emergência médica: procure atendimento" w={840} /></Pop>
+      </div>
+      <Sabetudo x={540} y={1760} s={0.9} pose="idle" react="serious" t0={0} />
     </Scene>);
 };
 
-const SCENES = { hook: Hook, oque: OQue, beneficio: Beneficio, efeitos: Efeitos, alerta: Alerta };
-const Shot = ({ C, len }) => <AbsoluteFill><C /></AbsoluteFill>;
+const Cta = ({ len }) => {
+  const t = useTT();
+  const ring = (t * 0.9) % 1;
+  return (
+    <Scene bg="radial-gradient(circle at 50% 40%, #2b4fd1, #0b1a52 80%)" len={len} t={t}>
+      <Rays t={t} c1="#ffd23f" c2="#2ec4b6" n={14} />
+      <svg width={1080} height={1920} style={{ position: 'absolute' }}>
+        <circle cx={540} cy={1000} r={260 + ring * 300} fill="none" stroke="#ffd23f" strokeWidth={10} opacity={1 - ring} />
+      </svg>
+      <Sabetudo x={540} y={1800} s={1.1} pose="point" t0={0} />
+      <Pop at={0.4} style={{ left: 60, top: 1100, width: 960, textAlign: 'center' }}><Pill text="Siga o Sr. SabeTudo" bg="#ffd23f" color={INK} size={70} /></Pop>
+    </Scene>);
+};
+
+const SCENES = { hook: Hook, oque: OQue, beneficio: Beneficio, efeitos: Efeitos, alerta: Alerta, cta: Cta };
+const Transition = ({ t0 }) => {
+  const f = useCurrentFrame() / FPS;
+  const k = Math.max(0, Math.min(1, (f - 0) / 0.35));
+  return <AbsoluteFill style={{ background: '#ffd23f', transform: `translateX(${(1 - k) * 1080 - 1080}px)`, opacity: f < 0.4 ? 1 : 0 }} />;
+};
 
 export const Video = () => {
   const sc = TL.scenes;
@@ -264,7 +304,9 @@ export const Video = () => {
     <AbsoluteFill style={{ background: '#000' }}>
       {sc.map(([t0, name], i) => {
         const t1 = i < sc.length - 1 ? sc[i + 1][0] : DUR;
-        return <Sequence key={name} from={Math.round(t0 * FPS)} durationInFrames={Math.round((t1 - t0) * FPS)}><Shot C={SCENES[name]} len={t1 - t0} /></Sequence>;
+        const C = SCENES[name];
+        return <Sequence key={name} from={Math.round(t0 * FPS)} durationInFrames={Math.round((t1 - t0) * FPS)}>
+          <AbsoluteFill><C len={t1 - t0} /><Transition /></AbsoluteFill></Sequence>;
       })}
       <Captions />
     </AbsoluteFill>);

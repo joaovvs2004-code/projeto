@@ -1,72 +1,72 @@
 {
- "dur": 77.0,
- "capEnd": 76.6,
+ "dur": 52.0,
+ "capEnd": 51.0,
  "scenes": [
   [
    0,
    "hook"
   ],
   [
-   12.0,
+   4,
    "oque"
   ],
   [
-   30.0,
+   15,
    "beneficio"
   ],
   [
-   40.0,
+   24,
    "efeitos"
   ],
   [
-   60.0,
+   38,
    "alerta"
+  ],
+  [
+   45,
+   "cta"
   ]
  ],
  "cues": [
   [
-   0.6,
-   "Você sabe o que acontece quando toma *tadalafila?*"
+   0.2,
+   "Você já ouviu falar desse nome?"
   ],
   [
-   5.9,
-   "Muita gente ouve falar, mas nem sempre sabe o que ela faz no corpo."
+   4.2,
+   "Ela é usada na *disfunção erétil,* aumentando o *fluxo de sangue* quando há estímulo."
   ],
   [
-   12.0,
-   "É usada principalmente na *disfunção erétil:* ela aumenta o *fluxo de sangue* quando há estímulo sexual."
+   10.0,
+   "O efeito pode durar até *36 horas.* Isso não quer dizer 36 horas de ereção!"
   ],
   [
-   21.2,
-   "Seu efeito pode durar até *36 horas,* mas isso não significa ficar 36 horas em ereção."
+   15.0,
+   "Também alivia *sintomas urinários* do *aumento benigno da próstata.*"
   ],
   [
-   30.6,
-   "Em alguns casos, também alivia sintomas urinários do *aumento benigno da próstata.*"
-  ],
-  [
-   40.6,
+   24.0,
    "Efeitos comuns: *dor de cabeça, rubor, nariz entupido, indigestão* e *dores musculares.*"
   ],
   [
-   50.0,
-   "Com *nitratos,* remédios para o coração, pode causar uma *queda perigosa da pressão.*"
+   29.5,
+   "Com *nitratos,* remédios para o coração, pode causar *queda forte da pressão.*"
   ],
   [
-   60.4,
-   "Uma ereção que dura *4 horas ou mais* é *emergência médica.*"
+   38.0,
+   "Ereção acima de *4 horas* é *emergência médica.*"
   ],
   [
-   67.0,
-   "Não use sem orientação médica."
+   42.0,
+   "Não use sem *orientação médica.*"
   ],
   [
-   71.0,
+   45.0,
    "Você sabia disso? Qual assunto o Sr. SabeTudo deve investigar?"
   ]
  ],
  "intro": {
-  "tema": "Tadalafila",
+  "tema": "",
   "kicker": ""
  }
 }
