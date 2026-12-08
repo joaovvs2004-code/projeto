@@ -12,3 +12,7 @@ energetico-remotion/node_modules/
 energetico-remotion/out/
 energetico-remotion/public/mix.wav
 energetico-remotion/*.mp4
+
+# Tadalafila: dependências e saídas renderizadas
+tadalafila-remotion/node_modules
+tadalafila-remotion/out/
