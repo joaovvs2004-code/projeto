@@ -27,3 +27,10 @@ __pycache__/
 # Oceano: dependências (link) e saídas renderizadas
 oceano-remotion/node_modules
 oceano-remotion/out/
+
+# Internet 24 h: dependências (link), clipes 3D renderizados (refeitos por tools/r3d/fila.sh) e saídas
+internet-remotion/node_modules
+internet-remotion/out/
+internet-remotion/public/clips/
+internet-remotion/tools/r3d/logs/
+internet-remotion/tools/r3d/logs_*.txt
