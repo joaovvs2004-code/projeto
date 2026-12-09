@@ -63,7 +63,7 @@ export const Tag = ({ t0, t1, txt, sub, P, dy = -150, flat, size = 62 }) => {
   if (t < t0 || t >= t1) return null;
   const [ax, ay, z] = proj(anchor(P, t), t); if (z <= 0) return null;
   const s = pop(f, t0); const out = cl01((t1 - t) / 0.25); const a = Math.min(1, s * 3) * out;
-  const w = txt.length * size * 0.66, subSize = Math.round(size * 0.62);
+  const w = txt.length * size * 0.66, subSize = Math.round(size * 0.72);
   const tx = Math.max(w / 2 + 30, Math.min(1050 - w / 2, ax)), ty = flat ? ay : ay + dy;
   const bottom = ty + size * 0.55 + (sub ? subSize * 1.25 : 0);
   const grow = cl01(s);

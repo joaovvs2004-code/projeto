@@ -18,7 +18,7 @@ pr = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-sho
 v = next(s for s in pr['streams'] if s['codec_type'] == 'video'); a = next(s for s in pr['streams'] if s['codec_type'] == 'audio')
 dur = float(pr['format']['duration']); fps = eval(v['r_frame_rate'])
 nf = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', F],
-                        capture_output=True, text=True).stdout.strip())
+                        capture_output=True, text=True).stdout.strip().strip(','))
 check(v['width'] == 1080 and v['height'] == 1920, f"resolução {v['width']}x{v['height']}")
 check(abs(fps - 30) < 1e-3, f'fps {fps:.3f}')
 check(dur <= 90 and abs(dur - TL['dur']) < 0.1, f"duração {dur:.2f} s (linha do tempo {TL['dur']:.2f} s, máximo 90 s)")

@@ -20,5 +20,5 @@ ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={m['input_i']}:meas
       f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}")
 # 2ª passagem: aplica
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', pre + ',' + ln + ',aresample=48000[a]', '-map', '0:v', '-map', '[a]',
-                '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(DUR), '-movflags', '+faststart', out], check=True)
+                '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(DUR), '-movflags', '+faststart', out], check=True)
 print('ok', out, 'medido', m['input_i'], 'LUFS')
