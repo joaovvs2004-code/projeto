@@ -10,7 +10,7 @@ Arquivos deste pacote:
 - `PROMPTS_PRONTOS.txt`: os 18 prompts completos, já com os blocos fixos colados, prontos para copiar no gerador de vídeo.
 - `cenas.csv`: tempos de corte em segundos e em quadros (30 fps), para a montagem.
 - `planta_castelo.png`: planta fixa do terreno e do castelo (uso interno de continuidade).
-- `ref/`: as 11 referências de estilo e a imagem do personagem.
+- `ref/`: as 11 referências de estilo, a imagem original do personagem e a referência oficial dele com a roupa de soldado (`apresentador_soldado.png`).
 
 Os prompts estão em inglês, que é a língua em que os geradores de vídeo respondem melhor. Todo o resto está em português.
 
@@ -33,7 +33,7 @@ Os prompts estão em inglês, que é a língua em que os geradores de vídeo res
 | ref11 (portão com grade sobre a ponte de pedra) | Câmera baixa na altura do chão, grade de ferro (rastrilho) no portão, água e grama em primeiro plano | A pedra escura |
 | personagem | O apresentador: rosto, cabelo, bigode, óculos, sobrancelhas e proporções | O cenário da imagem (andaime à beira-mar) e as roupas modernas, trocadas pela roupa de soldado medieval da seção 3 |
 
-**Resumo do estilo:** 3D low-poly estilizado, com cara de jogo de construção e estratégia visto como maquete. Pedra cinza-clara em blocos chanfrados, telhados cônicos laranja-terracota, madeira quente, estandartes carmim com uma torre dourada, grama verde saturada, pinheiros escuros, água turquesa e montanhas facetadas ao fundo. A luz é solar e suave.
+**Resumo do estilo:** 3D low-poly estilizado, com cara de jogo de construção e estratégia visto como maquete. Pedra cinza-clara em blocos chanfrados, telhados cônicos laranja-terracota, madeira quente, estandartes carmim com uma flor-de-lis dourada, grama verde saturada, pinheiros escuros, água turquesa e montanhas facetadas ao fundo. A luz é solar e suave.
 
 ---
 
@@ -42,11 +42,11 @@ Os prompts estão em inglês, que é a língua em que os geradores de vídeo res
 Em cada prompt de cena aparecem as etiquetas `[ESTILO] [APRESENTADOR] [MUNDO] [PERSONAGENS]`. Elas são substituídas pelos blocos abaixo, sempre com as mesmas palavras. Em `PROMPTS_PRONTOS.txt` isso já está feito. Repetir o mesmo texto em todas as cenas é o que segura a continuidade no gerador.
 
 ```lock ESTILO
-Style: stylized low-poly 3D animation that looks like a high-end medieval city-builder / strategy video game, with a handcrafted diorama feel. Chunky beveled geometry; stone blocks with visible courses and subtle color variation in warm light gray and beige; terracotta-orange conical roofs on towers; warm brown timber, scaffolding and planks; crimson banners with a simple gold tower emblem; saturated green grass with tiny wildflower patches; dark-green faceted pine trees; clear turquoise water with soft stylized reflections; faceted gray-lavender low-poly mountains on the horizon. Soft global illumination, warm sunlight, clean soft shadows, gentle ambient occlusion, light atmospheric haze in the distance, subtle tilt-shift depth of field on aerial shots. Vertical 9:16 frame, smooth cinematic camera, 30 fps, rich detail, consistent scale. No photorealism, no live action, no text, no letters, no UI, no watermark. If the model generates audio: only ambient and construction sounds, no music, no speech.
+Style: stylized low-poly 3D animation that looks like a high-end medieval city-builder / strategy video game, with a handcrafted diorama feel. Chunky beveled geometry; stone blocks with visible courses and subtle color variation in warm light gray and beige; terracotta-orange conical roofs on towers; warm brown timber, scaffolding and planks; crimson banners with a simple gold fleur-de-lis emblem; saturated green grass with tiny wildflower patches; dark-green faceted pine trees; clear turquoise water with soft stylized reflections; faceted gray-lavender low-poly mountains on the horizon. Soft global illumination, warm sunlight, clean soft shadows, gentle ambient occlusion, light atmospheric haze in the distance, subtle tilt-shift depth of field on aerial shots. Vertical 9:16 frame, smooth cinematic camera, 30 fps, rich detail, consistent scale. No photorealism, no live action, no text, no letters, no UI, no watermark. If the model generates audio: only ambient and construction sounds, no music, no speech.
 ```
 
 ```lock APRESENTADOR
-The presenter, the same character as the reference image in every shot (identical face, hair, mustache, glasses and proportions), now dressed as a late-13th-century medieval foot soldier. Blocky low-poly / voxel game style with a slightly oversized head; voluminous wavy gray hair, always uncovered; big bushy gray mustache; black rectangular glasses; expressive dark eyebrows; warm friendly face. Outfit: a knee-length padded gambeson-style surcoat in dark charcoal with a subtle gray-and-black check pattern, worn over a short mail shirt whose sleeves show at the elbows; a white linen collar visible at the neck; a small gold tower emblem on the chest; brown leather belt with a gold buckle and a sheathed sword at the hip; dark blue wool hose; chunky brown leather boots. A simple steel kettle hat hangs from his belt and never covers his hair. Same face, proportions and outfit from every angle (front, profile, back). He never talks: mouth closed or smiling, no lip-sync. He never draws the sword.
+The presenter: exactly the character of the official soldier reference image, the same in every shot. Blocky low-poly / voxel game style with a slightly oversized head; voluminous wavy gray hair, always uncovered; big bushy gray mustache; black rectangular glasses; thick dark eyebrows; warm friendly smile. Outfit of a late-13th-century foot soldier: thigh-length dark charcoal gambeson with square quilting and short sleeves, with a small slit at the front hem; a mail shirt underneath, visible on the upper arms down to the elbows and as a mail hem below the gambeson; a white linen shirt collar at the neck; a brown leather belt with a square gold buckle; a sword in a brown leather scabbard with a gold pommel and crossguard at his left hip; a round riveted steel kettle helmet hanging from the belt at his right hip, never worn, so his hair is always visible; dark navy blue trousers; tall brown leather boots with folded cuffs just below the knee. No emblem on his chest. Same face, proportions and outfit from every angle (front, profile, back). He never talks: mouth closed or smiling, no lip-sync. He never draws the sword.
 ```
 
 ```lock MUNDO
@@ -54,7 +54,7 @@ Location, identical in every shot: a gently raised grassy mound in a green valle
 ```
 
 ```lock PERSONAGENS
-Other characters: castle workers in tan and brown tunics; castle guards in crimson tabards with gold trim and simple steel helmets, spears held upright (they never attack). Invaders: a band of low-poly soldiers in dark purple tunics, black hoods and brown leather, with plain dark-purple pennants and sheathed swords; they carry ladders, planks, wooden shields and, later, a small covered battering ram. Nobody fights and nobody gets hurt: the invaders only try, fail and retreat.
+Other characters: castle workers in tan and brown tunics; castle guards in crimson tabards with gold trim and round steel kettle helmets, spears held upright (they never attack). Invaders: a band of low-poly soldiers in dark purple tunics, black hoods and brown leather, with plain dark-purple pennants and sheathed swords; they carry ladders, planks, wooden shields and, later, a small covered battering ram. Nobody fights and nobody gets hurt: the invaders only try, fail and retreat.
 ```
 
 ```lock NEGATIVO
@@ -65,21 +65,22 @@ Negative prompt: photorealistic, live action, realistic human skin, different pr
 
 ## 3. Personagem: regras de continuidade
 
-- É sempre o mesmo apresentador da imagem `ref/personagem.png`: mesmo rosto, cabelo grisalho ondulado e volumoso, bigode grande, óculos pretos retangulares, sobrancelhas e proporções.
-- **Roupa: soldado de infantaria do fim do século XIII**, a época dos castelos concêntricos como este. A roupa repete as cores da original, para ele continuar reconhecível:
+- **Referência oficial: `ref/apresentador_soldado.png`** (a imagem que você enviou). Use essa imagem como referência de personagem em **todas** as cenas em que ele aparece. A imagem original, `ref/personagem.png`, fica só como registro: se o gerador a receber, tende a voltar para a camisa xadrez e o jeans.
+- Da original continuam iguais o rosto, o cabelo grisalho ondulado e volumoso, o bigode grande, os óculos pretos retangulares, as sobrancelhas grossas e as proporções.
+- **Roupa: soldado de infantaria do fim do século XIII**, a época dos castelos concêntricos como este. É exatamente a da imagem oficial:
 
-| Roupa original | Roupa de soldado |
+| Peça | Como é na imagem oficial |
 |---|---|
-| Camisa xadrez escura | Gibão acolchoado até o joelho, cinza-chumbo com xadrez discreto cinza e preto, com uma pequena torre dourada no peito |
-| Camiseta branca | Gola de linho branco aparecendo no pescoço |
-| — | Cota de malha curta por baixo, com as mangas aparecendo nos cotovelos |
-| Cinto marrom com fivela dourada | O mesmo cinto, agora com uma espada embainhada (nunca desembainhada) |
-| Calça jeans azul | Calções de lã azul-escuro |
-| Botas marrons | Botas de couro marrom |
-| — | Chapéu de ferro (capacete de aba) pendurado no cinto. Nunca vai na cabeça, para não cobrir o cabelo |
+| Gibão | Acolchoado em quadrados, cinza-chumbo, até a coxa, de mangas curtas e com uma pequena abertura na frente da barra. Sem emblema no peito |
+| Cota de malha | Por baixo do gibão, aparecendo nos braços até os cotovelos e como barra abaixo do gibão |
+| Gola | Gola de linho branco em pé, no pescoço |
+| Cinto | Couro marrom com fivela dourada quadrada (o mesmo da roupa original) |
+| Espada | Na bainha de couro marrom, com pomo e guarda dourados, do lado esquerdo do corpo. Nunca é desembainhada |
+| Capacete | Chapéu de ferro redondo com rebites, pendurado no cinto do lado direito. Nunca vai na cabeça, para o cabelo ficar sempre à mostra |
+| Calça | Azul-marinho |
+| Botas | Couro marrom, altas até abaixo do joelho, com o cano dobrado |
 
-- Ele se distingue dos guardas, que usam túnica carmim e capacete na cabeça.
-- **Antes de gerar as cenas,** faça uma imagem do apresentador com a roupa nova (editando `ref/personagem.png` com o bloco `[APRESENTADOR]`, de frente, de perfil e de costas) e use essa imagem como referência de personagem em **todas** as cenas em que ele aparece. Se o gerador receber só a imagem original, ele tende a copiar a camisa xadrez e o jeans.
+- Ele se distingue dos guardas, que usam túnica carmim e o capacete na cabeça.
 - Ele não fala: a voz é só narração. Ele reage com gestos e expressões que acompanham o que a narração diz.
 - Para não ficar parado no mesmo canto, ele percorre o castelo à medida que a obra avança:
 
@@ -202,7 +203,7 @@ SCENE 02 — VULNERABLE WALLS (4.7 seconds). Morning. Low tracking shot just abo
 **Estado:** E1 → E2.
 
 ```prompt
-SCENE 03 — THE TOWERS (5.4 seconds). Late morning. Start top-down, high above the square walled castle, then descend while rotating 90 degrees. At 0.1 s, on the rocky knoll, the presenter snaps his fingers with a bright idea and points at the corners. The invaders climb down their ladders, pull the purple pennant and run back to the forest. At 1.0 s round wooden scaffolds appear at the four corners of the wall; at 1.6 s four round corner towers rise one after another (south-west, south-east, north-east, north-west) in a fast construction time-lapse: circular foundations, stone courses spiraling up, workers on scaffolding, then crenellated tops with arrow slits and terracotta-orange conical roofs. The towers are 10 meters tall and project outward from the wall line, so each one sees along two walls. At 3.0 s guards in crimson tabards appear on the tower tops, one shading his eyes and scanning the forest. At 3.8 s crimson banners with a gold tower emblem unfurl on each tower. Last frame: medium shot of the south-east tower top, a guard looking toward the forest, the long east wall visible below.
+SCENE 03 — THE TOWERS (5.4 seconds). Late morning. Start top-down, high above the square walled castle, then descend while rotating 90 degrees. At 0.1 s, on the rocky knoll, the presenter snaps his fingers with a bright idea and points at the corners. The invaders climb down their ladders, pull the purple pennant and run back to the forest. At 1.0 s round wooden scaffolds appear at the four corners of the wall; at 1.6 s four round corner towers rise one after another (south-west, south-east, north-east, north-west) in a fast construction time-lapse: circular foundations, stone courses spiraling up, workers on scaffolding, then crenellated tops with arrow slits and terracotta-orange conical roofs. The towers are 10 meters tall and project outward from the wall line, so each one sees along two walls. At 3.0 s guards in crimson tabards appear on the tower tops, one shading his eyes and scanning the forest. At 3.8 s crimson banners with a gold fleur-de-lis unfurl on each tower. Last frame: medium shot of the south-east tower top, a guard looking toward the forest, the long east wall visible below.
 [ESTILO] [APRESENTADOR] [MUNDO] [PERSONAGENS]
 ```
 
@@ -391,7 +392,7 @@ SCENE 11 — INNER WALLS AND ADDITIONAL TOWERS (3.8 seconds). Early afternoon. C
 **Estado:** E6 → E7.
 
 ```prompt
-SCENE 12 — THE CENTRAL KEEP (4.9 seconds). Early afternoon. Low angle from the paved courtyard of the inner ward, looking up. At 0.6 s a massive square central keep rises in the middle of the inner ward, next to the great hall, in a construction time-lapse: thick stone courses, wooden scaffolding and a big wooden treadwheel crane lifting blocks, until it reaches 18 meters, with four corner turrets topped by terracotta-orange conical roofs, narrow arrow slits and an external wooden staircase leading to a high door. The camera rises together with the courses. At 2.0 s workers carry the most important things of the castle into the keep: iron-bound treasure chests, grain sacks from the granary, barrels from the well. In the courtyard, the presenter looks up, holding his glasses, amazed. At 4.0 s the camera reaches the top as a large crimson banner with the gold tower emblem unfurls against the sky, then turns to reveal the whole castle below: inner wall, outer wall with towers, gatehouse and moat. Last frame: from the top of the keep, the concentric castle below and the forest on the horizon.
+SCENE 12 — THE CENTRAL KEEP (4.9 seconds). Early afternoon. Low angle from the paved courtyard of the inner ward, looking up. At 0.6 s a massive square central keep rises in the middle of the inner ward, next to the great hall, in a construction time-lapse: thick stone courses, wooden scaffolding and a big wooden treadwheel crane lifting blocks, until it reaches 18 meters, with four corner turrets topped by terracotta-orange conical roofs, narrow arrow slits and an external wooden staircase leading to a high door. The camera rises together with the courses. At 2.0 s workers carry the most important things of the castle into the keep: iron-bound treasure chests, grain sacks from the granary, barrels from the well. In the courtyard, the presenter looks up, holding his glasses, amazed. At 4.0 s the camera reaches the top as a large crimson banner with the gold fleur-de-lis emblem unfurls against the sky, then turns to reveal the whole castle below: inner wall, outer wall with towers, gatehouse and moat. Last frame: from the top of the keep, the concentric castle below and the forest on the horizon.
 [ESTILO] [APRESENTADOR] [MUNDO] [PERSONAGENS]
 ```
 
@@ -546,7 +547,7 @@ SCENE 18 — CALL TO ACTION (4.88 seconds). Dusk, the last warm light in the sky
 ## 7. Como gerar com continuidade
 
 1. **Folha de estados primeiro.** Gere uma imagem fixa de cada estado do castelo (E0 a E8) com o mesmo enquadramento aéreo 3/4 visto do sudoeste, o mesmo bloco `[MUNDO]` e, se possível, a mesma seed. Cada imagem nova parte da anterior (edição de imagem), acrescentando só as peças daquele estado. É isso que garante que o castelo cresce peça por peça sem mudar de planta.
-2. **Personagem como referência** (ingrediente/referência de personagem) em todas as cenas em que o apresentador aparece. Use a imagem dele **com a roupa de soldado** (seção 3), não a original com camisa xadrez.
+2. **Personagem como referência** (ingrediente/referência de personagem) em todas as cenas em que o apresentador aparece, sempre com `ref/apresentador_soldado.png`. Use essa imagem só como referência de personagem, nunca como quadro inicial: o fundo dela é de blocos (voxel), e o cenário das cenas segue o low-poly das referências de estilo.
 3. **Imagem para vídeo, encadeado.** O primeiro quadro de cada cena é o último quadro da cena anterior (extraia esse quadro do clipe pronto). Quando o modelo aceitar quadro inicial e final (por exemplo Veo 3.1, Seedance ou Kling), use como quadro final a imagem do estado em que a cena termina.
 4. **Duração com folga.** Gere com a duração da coluna "gerar" e corte nos tempos de `cenas.csv`.
 5. **Montagem presa à voz.** Coloque `narracao/voz.mp3` na linha do tempo sem cortar nem acelerar, e corte as cenas exatamente nos tempos da tabela. O vídeo termina em 75,08 s.

@@ -14,12 +14,12 @@ num = lambda s: float(s.replace(',', '.'))
 
 out = ['CONSTRUINDO UM CASTELO MEDIEVAL — PROMPTS PRONTOS (18 cenas, 9:16, 75,08 s)',
        'Gerado a partir de ROTEIRO.md. Cada prompt já traz os blocos fixos de estilo, personagem, mundo e elenco, e o prompt negativo.',
-       'Use a imagem do apresentador COM A ROUPA DE SOLDADO como referência de personagem em todas as cenas em que ele aparece.',
+       'Referência de personagem em todas as cenas em que o apresentador aparece: ref/apresentador_soldado.png (só como referência de personagem, nunca como quadro inicial).',
        'Gere os clipes sem áudio (ou descarte o som gerado); a narração e os efeitos entram na montagem.', '']
-out += ['=' * 100, 'IMAGEM DE REFERÊNCIA DO APRESENTADOR (gere primeiro, editando ref/personagem.png)', '=' * 100,
+out += ['=' * 100, 'OPCIONAL: PERFIL E COSTAS DO APRESENTADOR (editando ref/apresentador_soldado.png, se o gerador errar a roupa vista de lado ou de costas)', '=' * 100,
         'Character turnaround sheet of the presenter on a plain light background: front view, three-quarter view, side profile and back view, '
-        'full body, neutral standing pose with a friendly smile. Keep the face, hair, mustache, glasses and proportions of the reference image exactly; '
-        'change only the clothes.\n\n' + locks['APRESENTADOR'] + '\n\n' + locks['ESTILO'].replace('Vertical 9:16 frame, smooth cinematic camera, 30 fps, ', 'Horizontal 16:9 sheet, ') +
+        'full body, neutral standing pose with a friendly smile. Keep the character, face, outfit and proportions of the reference image exactly; '
+        'only add the missing angles.\n\n' + locks['APRESENTADOR'] + '\n\n' + locks['ESTILO'].replace('Vertical 9:16 frame, smooth cinematic camera, 30 fps, ', 'Horizontal 16:9 sheet, ') +
         '\n\n' + locks['NEGATIVO'], '']
 rows = []
 for n, titulo, a, b, dur, ger, narr, prompt in cenas:
