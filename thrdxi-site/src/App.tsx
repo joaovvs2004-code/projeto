@@ -193,7 +193,7 @@ export default function App() {
 
       <footer>
         <p className="gigante" aria-hidden="true">THRDXI</p>
-        <p className="mini-txt">© THRDXI · <a href={LINK_CONTATO}>contato@thrdxi.com</a></p>
+        <p className="mini-txt">© THRDXI · <a href={LINK_CONTATO}>thrdxi0@gmail.com</a></p>
       </footer>
     </div>
   );
