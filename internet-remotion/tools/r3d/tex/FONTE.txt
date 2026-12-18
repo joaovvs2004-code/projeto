@@ -1,0 +1,2 @@
+Texturas da Terra (imagens da NASA: Blue Marble, Black Marble, máscara de oceano e nuvens),
+copiadas do pacote npm earth-visualization 1.1.0 (licença MIT).

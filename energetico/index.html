@@ -1,0 +1,908 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>O que acontece no seu corpo quando você toma energético?</title>
+<style>
+@font-face{font-family:CB;src:url(fonts/Caveat-Bold.ttf);font-display:block}
+@font-face{font-family:CM;src:url(fonts/Caveat-Medium.ttf);font-display:block}
+html,body{margin:0;background:#f3eadb;overflow:hidden}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Tablet Sketch Explainer · «O que acontece no seu corpo quando você toma energético?» (111 s, vertical), uma linha do tempo.
+// Rendering: a pencil brush (stamped dots + pressure + a paper-grain threshold) draws the lines first; flat colour blocks,
+// shifted off the line, come after, revealed along a back-and-forth colouring path, and may stop half done.
+// Canvas = one 1920×1080 page (world units) drawn into buffers at 2×, then placed on screen by the canvas-gesture camera
+// (pan, pinch zoom, two-finger rotation). Finished lines never move (a digital canvas does not boil). Every frame renders on
+// its own: finished marks are cached only for speed; the result never depends on render order.
+// ?from=&to= renders a stretch of the film (window.DUR = to - from); ?clean=1 hides the stylus and subtitles (stills).
+const W = 1080, H = 1920, FPS = 24, FULL = 111;
+const QS = new URLSearchParams(location.search);
+const FROM = +(QS.get('from') ?? 0), TO = +(QS.get('to') ?? FULL), CLEAN = QS.get('clean') === '1';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+// ---------- canvas domain (world units) and buffer resolution ----------
+const X0 = -120, Y0 = -200, DW = 1440, DH = 7400, S = 1.4;
+const BW = Math.round(DW * S), BH = Math.round(DH * S);
+const PX = x => (x - X0) * S, PY = y => (y - Y0) * S;
+
+// ---------- palette ----------
+const C = {
+  paper: '#f3eadb', graphite: '#43362e', light: '#a8998a', coral: '#dc6a4c', mustard: '#f1c04f',
+  red: '#d9463c', orange: '#ec8d3e', unripe: '#c3c75e', leaf: '#8fb47c', leafDk: '#5f8f5a', stem: '#a9875f',
+  pulp: '#f3d9a4', seed: '#d3dba6', green: '#bfcd8c', sage: '#a9c79a', coffee: '#4a2a1c', crema: '#b9824f'
+};
+const hex = c => [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255];
+
+// ---------- seeded randomness and noise ----------
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let R = mulberry(20261207);
+const rnd = (a = 0, b = 1) => a + (b - a) * R();
+function h2(x, y) { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+function vn(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = h2(xi, yi), b = h2(xi + 1, yi), c = h2(xi, yi + 1), d = h2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+const n1 = (s, seed) => vn(s, seed * 13.7);
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const eo = t => 1 - Math.pow(1 - clamp(t), 3);
+const TAU = Math.PI * 2;
+
+// ---------- paper grain (buffer resolution, fixed to the canvas) ----------
+let GRAIN, GRAIN2;
+function buildGrain() {
+  const N = BW * BH, wn = new Float32Array(N), tmp = new Float32Array(N);
+  GRAIN = new Float32Array(N); GRAIN2 = new Float32Array(N);
+  const GK = 1.5 / S;   // grain is sized in canvas units (the same paper as the 10 s version at 1.5×)
+  for (let i = 0; i < N; i++) wn[i] = h2(Math.floor(i % BW * GK) * 3 + 11, Math.floor((i / BW | 0) * GK) * 7 + 5);
+  for (let y = 0; y < BH; y++) { const o = y * BW; for (let x = 0; x < BW; x++) tmp[o + x] = (wn[o + Math.max(0, x - 1)] + wn[o + x] + wn[o + Math.min(BW - 1, x + 1)]) / 3; }
+  for (let y = 0; y < BH; y++) { const a = Math.max(0, y - 1) * BW, b = y * BW, c = Math.min(BH - 1, y + 1) * BW;
+    for (let x = 0; x < BW; x++) {
+      const fine = (tmp[a + x] + tmp[b + x] + tmp[c + x]) / 3;
+      const gx = x * GK, gy = y * GK, g = 0.45 * fine * 1.6 - 0.22 + 0.35 * vn(gx / 2.3 + gy * 0.35 / 2.3, gy / 1.6) + 0.2 * vn(gx / 7, gy / 7);
+      GRAIN[b + x] = g; GRAIN2[b + x] = vn(gx / 90, gy / 90) * 0.6 + vn(gx / 23, gy / 23) * 0.4;
+    } }
+  let m = 0, v = 0, n = 0; for (let i = 0; i < N; i += 7) { m += GRAIN[i]; n++; } m /= n; for (let i = 0; i < N; i += 7) v += (GRAIN[i] - m) ** 2; v = Math.sqrt(v / n);
+  for (let i = 0; i < N; i++) GRAIN[i] = clamp(0.5 + (GRAIN[i] - m) / v * 0.2);
+}
+
+// ---------- drawing targets: pencil layers (coverage buffers) + colour canvas; a cache copy of each ----------
+const LAYERS = { light: { col: hex(C.light), alpha: 0.55 }, graph: { col: hex(C.graphite), alpha: 0.95 }, coral: { col: hex(C.coral), alpha: 0.95 } };
+const ORDER = ['light', 'graph', 'coral'];
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function mkTarget() { const fc = mkCanvas(BW, BH); return { L: { light: new Float32Array(BW * BH), graph: new Float32Array(BW * BH), coral: new Float32Array(BW * BH) }, fc, fx: fc.getContext('2d', { willReadFrequently: true }) }; }
+let CACHE, WORK, TG, cacheK = 0;
+const WC = mkCanvas(BW, BH), wx = WC.getContext('2d');                       // composited canvas
+const TMP = mkCanvas(900, 900), tx = TMP.getContext('2d', { willReadFrequently: true });
+const TMP2 = mkCanvas(900, 900), tx2 = TMP2.getContext('2d');
+function tmpSize(c, w, h) { if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); } }
+
+// ---------- geometry ----------
+function spline(P, step = 2) {
+  if (P.length < 2) return P.slice();
+  const out = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    const n = Math.max(1, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t;
+      out.push([0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)]); }
+  }
+  out.push(P[P.length - 1]); return out;
+}
+function resample(P, step) {
+  const out = [P[0].slice()]; let acc = 0;
+  for (let i = 1; i < P.length; i++) { let [x0, y0] = P[i - 1]; const [x1, y1] = P[i]; let d = Math.hypot(x1 - x0, y1 - y0);
+    while (acc + d >= step) { const t = (step - acc) / d; x0 += (x1 - x0) * t; y0 += (y1 - y0) * t; out.push([x0, y0]); d = Math.hypot(x1 - x0, y1 - y0); acc = 0; }
+    acc += d; }
+  return out;
+}
+function ell(cx, cy, rx, ry, rot = 0, a0 = 0, a1 = TAU, n = 64, wob = 0) { const P = [], c = Math.cos(rot), s = Math.sin(rot);
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, k = 1 + wob * Math.sin(2 * a), x = rx * Math.cos(a) * k, y = ry * Math.sin(a) * k; P.push([cx + x * c - y * s, cy + x * s + y * c]); } return P; }
+function bez(p0, p1, p2, p3, n = 24) { const P = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; P.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]); } return P; }
+function rotP(P, cx, cy, a) { const c = Math.cos(a), s = Math.sin(a); return P.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); }
+function bbox(P) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of P) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; } return [a, b, c, d]; }
+function centroid(P) { let x = 0, y = 0; for (const p of P) { x += p[0]; y += p[1]; } return [x / P.length, y / P.length]; }
+function roughen(P, amp = 1.6) {   // closed polygon, displaced along its normal by noise: a slightly ragged edge
+  const seed = rnd(0, 999), D = resample(P.concat([P[0]]), 3), N = D.length, out = [];
+  for (let i = 0; i < N; i++) { const a = D[(i - 1 + N) % N], b = D[(i + 1) % N]; let tx_ = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx_, ty) || 1; tx_ /= l; ty /= l;
+    const s = i * 3, off = amp * ((n1(s / 30, seed) - 0.5) * 1.6 + (n1(s / 4, seed + 5) - 0.5) * 0.9 + (h2(i, seed | 0) - 0.5) * 0.5);
+    out.push([D[i][0] - ty * off, D[i][1] + tx_ * off]); }
+  return out;
+}
+function plen(P) { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return s; }
+function along(P, d) {   // point at arc length d on polyline P
+  for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (d <= l) { const u = l ? d / l : 0; return [lerp(P[i - 1][0], P[i][0], u), lerp(P[i - 1][1], P[i][1], u)]; } d -= l; }
+  return P[P.length - 1].slice();
+}
+function polyPath(c, P, k = 1, ox = 0, oy = 0) { c.moveTo(P[0][0] * k + ox, P[0][1] * k + oy); for (let i = 1; i < P.length; i++) c.lineTo(P[i][0] * k + ox, P[i][1] * k + oy); c.closePath(); }
+
+// ---------- the timeline of marks ----------
+// Each element: t0, d, kind (sound), apply(prog) into the current target TG, nib(prog) → world point the stylus is on.
+const EL = [];
+function addEl(e) { e.d = Math.max(e.d, 1 / FPS); if (e.ghost) { e.kind = 'none'; delete e.nib; } EL.push(e); return e.t0 + e.d; }
+
+// pencil stroke: stamps precomputed once (geometry never depends on progress → no flicker)
+function PEN(pts, o, t0, d) {
+  const lay = o.layer || 'graph';
+  const w = (o.w ?? 2.4) * 1.18, wob = o.wob ?? 0.8, press = o.p ?? 1, ta = o.ta ?? 0.18, tb = o.tb ?? 0.22, seed = rnd(0, 999);
+  let P = o.smooth === false ? pts : spline(pts, 2); P = resample(P, 0.55); if (P.length < 2) return t0;
+  const N = P.length, tot = (N - 1) * 0.55, st = new Float32Array(N * 4), nib = [];
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < N; i++) {
+    const a = P[Math.max(0, i - 2)], b = P[Math.min(N - 1, i + 2)]; let tx_ = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx_, ty) || 1; tx_ /= l; ty /= l;
+    const s = i * 0.55, off = wob * ((n1(s / 38, seed) - 0.5) * 2 + (n1(s / 9, seed + 3) - 0.5) * 0.5);
+    const qx = P[i][0] - ty * off, qy = P[i][1] + tx_ * off;
+    let p = Math.pow(clamp(s / (tot * ta + 1e-3)), 0.55) * Math.pow(clamp((tot - s) / (tot * tb + 1e-3)), 0.55);
+    p = press * (0.12 + 0.88 * p) * (0.82 + 0.18 * n1(s / 22, seed + 7));
+    const r = w * 0.5 * (0.5 + 0.5 * p) * S, cx = PX(qx), cy = PY(qy);
+    st[i * 4] = cx; st[i * 4 + 1] = cy; st[i * 4 + 2] = r; st[i * 4 + 3] = 0.3 + 0.7 * p;
+    x0 = Math.min(x0, cx - r); y0 = Math.min(y0, cy - r); x1 = Math.max(x1, cx + r); y1 = Math.max(y1, cy + r);
+    if (i % 8 === 0 || i === N - 1) nib.push([qx, qy]);
+  }
+  const bx0 = Math.max(0, Math.floor(x0 - 2)), by0 = Math.max(0, Math.floor(y0 - 2)), bx1 = Math.min(BW - 1, Math.ceil(x1 + 2)), by1 = Math.min(BH - 1, Math.ceil(y1 + 2));
+  const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+  return addEl({ t0, d, ghost: o.ghost, kind: lay === 'light' ? 'light' : (o.kind || 'pencil'), wx: centroid(nib),
+    nib: p => nib[Math.min(nib.length - 1, Math.floor(clamp(p) * (nib.length - 1)))],
+    apply(prog) {
+      const n = prog >= 1 ? N : Math.floor(prog * N); if (n < 2) return;
+      const B = new Float32Array(bw * bh);
+      for (let i = 0; i < n; i++) {
+        const cx = st[i * 4] - bx0, cy = st[i * 4 + 1] - by0, r = st[i * 4 + 2], val = st[i * 4 + 3];
+        const ix0 = Math.max(0, Math.floor(cx - r - 1)), ix1 = Math.min(bw - 1, Math.ceil(cx + r + 1)), iy0 = Math.max(0, Math.floor(cy - r - 1)), iy1 = Math.min(bh - 1, Math.ceil(cy + r + 1));
+        for (let y = iy0; y <= iy1; y++) { const dy = y + 0.5 - cy, row = y * bw; for (let x = ix0; x <= ix1; x++) { const dx = x + 0.5 - cx, cov = r - Math.sqrt(dx * dx + dy * dy) + 0.5; if (cov <= 0) continue; const v = (cov > 1 ? 1 : cov) * val; if (v > B[row + x]) B[row + x] = v; } }
+      }
+      const buf = TG.L[lay];
+      for (let y = 0; y < bh; y++) { const row = y * bw, o = (y + by0) * BW + bx0; for (let x = 0; x < bw; x++) { const v = B[row + x]; if (v) { const k = o + x; buf[k] = buf[k] + v - buf[k] * v; } } }
+    } });
+}
+// occlusion: an object in front clears the lines (and colour) already drawn inside its outline
+function OCC(poly, t0, names = ['light', 'graph', 'coral'], fills = true) {
+  const P = poly.map(([x, y]) => [PX(x), PY(y)]), [a, b, c, d] = bbox(P);
+  const x0 = Math.max(0, Math.floor(a) - 1), y0 = Math.max(0, Math.floor(b) - 1), x1 = Math.min(BW, Math.ceil(c) + 1), y1 = Math.min(BH, Math.ceil(d) + 1), w = x1 - x0, h = y1 - y0;
+  tmpSize(TMP, w, h); tx.clearRect(0, 0, w, h); tx.fillStyle = '#fff'; tx.beginPath(); polyPath(tx, P, 1, -x0, -y0); tx.fill();
+  const id = tx.getImageData(0, 0, w, h).data, M = new Float32Array(w * h); for (let i = 0; i < w * h; i++) M[i] = id[i * 4 + 3] / 255;
+  return addEl({ t0, d: 0, kind: 'occ', apply() {
+    for (const nm of names) { const buf = TG.L[nm]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const m = M[y * w + x]; if (m) buf[(y + y0) * BW + x + x0] *= 1 - m; } }
+    if (fills) { TG.fx.save(); TG.fx.globalCompositeOperation = 'destination-out'; TG.fx.beginPath(); polyPath(TG.fx, P); TG.fx.fill(); TG.fx.restore(); }
+  } });
+}
+// colour block: shifted off the line (dx, dy), ragged edge, multiply; holes are erased (highlights, the paper showing through),
+// cuts are the outlines of objects in front. Revealed by a back-and-forth colouring path; `stop` < 1 leaves it half done.
+function BLOB(poly, col, o, t0, d) {
+  const dx = o.dx ?? 7, dy = o.dy ?? 5, Q = roughen(poly.map(([x, y]) => [x + dx, y + dy]), o.amp ?? 1.5);
+  const holes = (o.holes || []).map(h => h.map(([x, y]) => [x + dx, y + dy])), cuts = o.cuts || [];
+  const [a, b, c, e] = bbox(Q);
+  // colouring path: rows across the shape at angle ang, boustrophedon
+  const ang = o.ang ?? -0.5, sp = o.sp ?? 9, ca = Math.cos(ang), sa = Math.sin(ang);
+  const RQ = Q.map(([x, y]) => [x * ca + y * sa, -x * sa + y * ca]), [, rb, , re] = bbox(RQ);
+  const path = []; let dir = 1, rows = 0;
+  for (let v = rb + sp * 0.5; v < re; v += sp) {
+    let lo = 1e9, hi = -1e9;
+    for (let i = 0; i < RQ.length; i++) { const p = RQ[i], q = RQ[(i + 1) % RQ.length]; if ((p[1] - v) * (q[1] - v) <= 0 && p[1] !== q[1]) { const u = (v - p[1]) / (q[1] - p[1]), x = p[0] + (q[0] - p[0]) * u; lo = Math.min(lo, x); hi = Math.max(hi, x); } }
+    if (lo > hi) continue;
+    const ends = dir > 0 ? [lo - 2 + rnd(-3, 2), hi + 2 + rnd(-2, 3)] : [hi + 2 + rnd(-2, 3), lo - 2 + rnd(-3, 2)];
+    for (const u of ends) path.push([u * ca - v * sa, u * sa + v * ca]);
+    dir = -dir; rows++;
+  }
+  const L = plen(path), stop = o.stop ?? 1, alpha = o.a ?? 0.92;
+  const x0 = Math.max(0, Math.floor(PX(a) - 4)), y0 = Math.max(0, Math.floor(PY(b) - 4)), x1 = Math.min(BW, Math.ceil(PX(c) + 4)), y1 = Math.min(BH, Math.ceil(PY(e) + 4)), w = x1 - x0, h = y1 - y0;
+  const toT = P => P.map(([x, y]) => [PX(x) - x0, PY(y) - y0]);
+  const QT = toT(Q), HT = holes.map(toT), CT = cuts.map(toT), PT = toT(path);
+  return addEl({ t0, d, ghost: o.ghost, kind: 'color', rate: rows / Math.max(d, 0.05), wx: [(a + c) / 2, (b + e) / 2], stop,
+    nib: p => path.length ? along(path, clamp(p) * stop * L) : [(a + c) / 2, (b + e) / 2],
+    apply(prog) {
+      const pr = clamp(prog) * stop; if (pr <= 0) return;
+      tmpSize(TMP, w, h); tx.clearRect(0, 0, w, h);
+      tx.save(); tx.globalCompositeOperation = 'source-over'; tx.fillStyle = col; tx.beginPath(); polyPath(tx, QT); tx.fill();
+      tx.globalCompositeOperation = 'destination-out'; tx.fillStyle = '#000';
+      for (const P of HT.concat(CT)) { tx.beginPath(); polyPath(tx, P); tx.fill(); }
+      if (pr < 1 && PT.length) {   // only what the colouring stroke has covered so far
+        tx.globalCompositeOperation = 'destination-in'; tx.lineCap = 'round'; tx.lineJoin = 'round'; tx.lineWidth = sp * 1.9 * S; tx.strokeStyle = '#000';
+        tx.beginPath(); let left = pr * L; tx.moveTo(PT[0][0], PT[0][1]);
+        for (let i = 1; i < PT.length && left > 0; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); const u = Math.min(1, left / l); tx.lineTo(lerp(PT[i - 1][0], PT[i][0], u), lerp(PT[i - 1][1], PT[i][1], u)); left -= l; }
+        tx.stroke();
+      }
+      tx.restore();
+      if (o.replace) {   // re-register: what this block covers loses its old colour first (a little wider, so no old fringe peeks out)
+        tmpSize(TMP2, w, h); tx2.setTransform(1, 0, 0, 1, 0, 0); tx2.clearRect(0, 0, w, h); tx2.save();
+        tx2.fillStyle = '#000'; tx2.strokeStyle = '#000'; tx2.lineWidth = 7 * S; tx2.lineJoin = 'round'; tx2.beginPath(); polyPath(tx2, QT); tx2.fill(); tx2.stroke();
+        tx2.globalCompositeOperation = 'destination-out'; for (const P of CT) { tx2.beginPath(); polyPath(tx2, P); tx2.fill(); }
+        if (pr < 1 && PT.length) { tx2.globalCompositeOperation = 'destination-in'; tx2.lineCap = 'round'; tx2.lineJoin = 'round'; tx2.lineWidth = sp * 1.9 * S;
+          tx2.beginPath(); let left = pr * L; tx2.moveTo(PT[0][0], PT[0][1]);
+          for (let i = 1; i < PT.length && left > 0; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); const u = Math.min(1, left / l); tx2.lineTo(lerp(PT[i - 1][0], PT[i][0], u), lerp(PT[i - 1][1], PT[i][1], u)); left -= l; }
+          tx2.stroke(); }
+        tx2.restore();
+        const f0 = TG.fx; f0.save(); f0.globalCompositeOperation = 'destination-out'; f0.drawImage(TMP2, 0, 0, w, h, x0, y0, w, h); f0.restore();
+      }
+      const f = TG.fx; f.save(); f.globalCompositeOperation = 'multiply'; f.globalAlpha = alpha; f.drawImage(TMP, 0, 0, w, h, x0, y0, w, h); f.restore();
+    } });
+}
+
+// ---------- pencil lettering, written stroke by stroke along glyph skeletons ----------
+let GLY = null;
+const mctx = mkCanvas(10, 10).getContext('2d');
+function textLayout(s, x, y, size, o = {}) {
+  const f = o.f || 'CM', jit = o.jit ?? 0.6, rot = o.rot || 0, sp = o.sp ?? 1;
+  mctx.font = `${size}px ${f}`;
+  const ch = [...s], G = GLY[f], chars = []; let cx = 0, L = 0;
+  const c0 = Math.cos(rot), s0 = Math.sin(rot);
+  ch.forEach(c => {
+    const adv = mctx.measureText(c).width * sp, dy = rnd(-1, 1) * jit * size * 0.025, r = rnd(-1, 1) * jit * 0.035;
+    const cr = Math.cos(r), sr = Math.sin(r);
+    const toW = (u, v) => { const lx = cx + u * cr - v * sr, ly = dy + u * sr + v * cr; return [x + lx * c0 - ly * s0, y + lx * s0 + ly * c0]; };
+    const sk = (G.g[c] || []).map(a => { const P = []; for (let j = 0; j < a.length; j += 2) P.push([a[j] * size, a[j + 1] * size]); return P; });
+    const lens = sk.map(plen), len = lens.reduce((p, q) => p + q, 0) + sk.length * size * 0.12;
+    const wsk = sk.map(P => P.map(([u, v]) => toW(u, v)));
+    chars.push({ c, ox: cx, dy, r, sk, wsk, len: c === ' ' ? 0 : len, L0: L, adv }); L += c === ' ' ? size * 0.25 : len; cx += adv;
+  });
+  return { s, x, y, size, f, rot, chars, L, hw: G.hw * size, tot: cx };
+}
+function textNib(T, prog) {
+  let target = clamp(prog) * T.L, last = [T.x, T.y];
+  for (const C of T.chars) {
+    if (!C.wsk.length) { target -= (C.c === ' ' ? T.size * 0.25 : 0); continue; }
+    if (target <= C.len) {
+      let left = target;
+      for (let k = 0; k < C.wsk.length; k++) { const P = C.wsk[k], l = plen(P); if (left <= l) return along(P, left); left -= l; if (left <= T.size * 0.12) { const n = C.wsk[k + 1]; return n ? along([P[P.length - 1], n[0]], left / (T.size * 0.12) * Math.hypot(n[0][0] - P[P.length - 1][0], n[0][1] - P[P.length - 1][1])) : P[P.length - 1]; } left -= T.size * 0.12; }
+      return last;
+    }
+    target -= C.len; const P = C.wsk[C.wsk.length - 1]; last = P[P.length - 1];
+  }
+  return last;
+}
+function TXT(s, x, y, size, o, t0, d) {
+  const T = textLayout(s, x, y, size, o), lay = o.layer || 'graph', k = o.k ?? 0.74;
+  const x0 = Math.max(0, Math.floor(PX(x - size * 0.4))), y0 = Math.max(0, Math.floor(PY(y - size * 1.25 - Math.abs(T.rot) * T.tot))),
+    x1 = Math.min(BW, Math.ceil(PX(x + T.tot + size * 0.5))), y1 = Math.min(BH, Math.ceil(PY(y + size * 0.6 + Math.abs(T.rot) * T.tot))), w = x1 - x0, h = y1 - y0;
+  T.box = [x - size * 0.1, y - size * 0.85, x + T.tot, y + size * 0.3];
+  const e = { t0, d: d ?? T.L / (o.cps || 900), kind: 'write', T, wx: [x + T.tot / 2, y], nib: p => textNib(T, p),
+    apply(prog) {
+      const target = clamp(prog) * T.L; if (target <= 0) return;
+      tmpSize(TMP, w, h); tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, w, h);
+      const base = () => { tx.setTransform(S, 0, 0, S, -X0 * S - x0, -Y0 * S - y0); tx.translate(T.x, T.y); tx.rotate(T.rot); };
+      tx.font = `${T.size}px ${T.f}`; tx.fillStyle = '#000'; tx.textBaseline = 'alphabetic';
+      for (const Cc of T.chars) {
+        if (Cc.L0 >= target) break;
+        const part = target - Cc.L0;
+        base(); tx.translate(Cc.ox, Cc.dy); tx.rotate(Cc.r);
+        if (part >= Cc.len || !Cc.sk.length) { tx.fillText(Cc.c, 0, 0); continue; }
+        // partial glyph: draw it on the side canvas, keep only what the pencil has covered
+        tmpSize(TMP2, w, h); tx2.setTransform(1, 0, 0, 1, 0, 0); tx2.clearRect(0, 0, w, h); tx2.setTransform(tx.getTransform());
+        tx2.font = tx.font; tx2.fillStyle = '#000'; tx2.textBaseline = 'alphabetic'; tx2.fillText(Cc.c, 0, 0);
+        tx2.globalCompositeOperation = 'destination-in'; tx2.lineCap = 'round'; tx2.lineJoin = 'round'; tx2.lineWidth = T.hw * 2.9 + 1.2; tx2.strokeStyle = '#000';
+        let left = part; tx2.beginPath();
+        for (let q = 0; q < Cc.sk.length && left > 0; q++) {
+          const P = Cc.sk[q]; tx2.moveTo(P[0][0], P[0][1]); if (P.length === 1) tx2.lineTo(P[0][0] + 0.1, P[0][1]);
+          for (let j = 1; j < P.length && left > 0; j++) { const dd = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]);
+            if (dd <= left) { tx2.lineTo(P[j][0], P[j][1]); left -= dd; } else { const u = left / dd; tx2.lineTo(lerp(P[j - 1][0], P[j][0], u), lerp(P[j - 1][1], P[j][1], u)); left = 0; } }
+          left -= T.size * 0.12;
+        }
+        tx2.stroke(); tx2.globalCompositeOperation = 'source-over';
+        tx.setTransform(1, 0, 0, 1, 0, 0); tx.drawImage(TMP2, 0, 0, w, h, 0, 0, w, h);
+      }
+      tx.setTransform(1, 0, 0, 1, 0, 0);
+      const id = tx.getImageData(0, 0, w, h).data, buf = TG.L[lay];
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) { const a = id[(yy * w + xx) * 4 + 3]; if (a) { const v = a / 255 * k, q = (yy + y0) * BW + xx + x0; buf[q] = buf[q] + v - buf[q] * v; } }
+    } };
+  addEl(e); return e;
+}
+
+// ---------- parts ----------
+function circleStroke(cx, cy, r, o, t0, d) {   // sketched circle: start anywhere, overlap a little
+  const a0 = o.a0 ?? rnd(0, TAU), turn = o.turn ?? 1.07, ry = o.ry ?? r;
+  return PEN(ell(cx, cy, r, ry, o.rot || 0, a0, a0 + TAU * turn, Math.max(16, r * 0.7 | 0)), { w: o.w ?? 2.2, layer: o.layer, ta: 0.1, tb: 0.12, wob: o.wob ?? 0.5, p: o.p, kind: o.kind }, t0, d);
+}
+function arrow(P, o, t0, d) {
+  const lay = o.layer || 'coral', w = o.w ?? 4.6;
+  const Sp = spline(P, 2); let t = PEN(P, { w, layer: lay, ta: 0.08, tb: 0.06, wob: 0.7 }, t0, d * 0.78);
+  const e = Sp[Sp.length - 1], f = Sp[Math.max(0, Sp.length - 9)], a = Math.atan2(e[1] - f[1], e[0] - f[0]), L = o.head ?? 22;
+  const sides = [1, -1].map(sg => { const b = a + Math.PI + sg * 0.5; return [[e[0] + Math.cos(b) * L, e[1] + Math.sin(b) * L], [e[0] + Math.cos(b) * L * 0.5 + rnd(-1, 1), e[1] + Math.sin(b) * L * 0.5], [e[0], e[1]]]; });
+  t = PEN(sides[0], { w: w * 0.9, layer: lay, ta: 0.4, tb: 0.05, wob: 0.3 }, t, d * 0.11);
+  return PEN(sides[1], { w: w * 0.9, layer: lay, ta: 0.4, tb: 0.05, wob: 0.3 }, t, d * 0.11);
+}
+// leaf: outline, midrib and veins drawn now; returns the outline and the half used for the darker block
+function leafParts(bx, by, ang, len, wid, bend) {
+  const N = 40, dir = [Math.cos(ang), Math.sin(ang)], nr = [-dir[1], dir[0]], ph = rnd(0, 9);
+  const mid = t => [bx + dir[0] * len * t + nr[0] * len * bend * Math.sin(Math.PI * t), by + dir[1] * len * t + nr[1] * len * bend * Math.sin(Math.PI * t)];
+  const hw = t => wid * 2.05 * Math.pow(t, 0.62) * Math.pow(1 - t, 1.0) * (1 + 0.045 * Math.sin(t * Math.PI * 5 + ph));
+  const tang = t => { const a = mid(Math.max(0, t - 0.01)), b = mid(Math.min(1, t + 0.01)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const side = (t, sg, k = 1) => { const m = mid(t), g = tang(t); return [m[0] - g[1] * hw(t) * sg * k, m[1] + g[0] * hw(t) * sg * k]; };
+  const A = [], Bs = []; for (let i = 0; i <= N; i++) { A.push(side(i / N, 1)); Bs.push(side(i / N, -1)); }
+  const veins = []; for (let k = 0; k < 6; k++) { const t = 0.14 + k * 0.12; for (const sg of [1, -1]) veins.push([mid(t), side(t + 0.03, sg, 0.35), side(Math.min(0.97, t + 0.1), sg, 0.78)]); }
+  const pet = [bx - dir[0] * len * 0.08, by - dir[1] * len * 0.08];
+  return { A, Bs, outline: A.concat(Bs.slice().reverse()), half: A.concat(Array.from({ length: N + 1 }, (_, i) => mid(1 - i / N))),
+    midrib: [pet].concat(Array.from({ length: 12 }, (_, i) => mid(i / 12 * 0.9))), veins };
+}
+function drawLeaf(L, t0, d) {
+  let t = PEN(L.A, { w: 2.4, ta: 0.08, tb: 0.3 }, t0, d * 0.28);
+  t = PEN(L.Bs, { w: 2.2, ta: 0.08, tb: 0.3 }, t, d * 0.28);
+  t = PEN(L.midrib, { w: 1.8, ta: 0.1, tb: 0.5, p: 0.9 }, t, d * 0.16);
+  const dv = d * 0.28 / L.veins.length;
+  L.veins.forEach((v, i) => PEN(v, { w: 1.2, ta: 0.2, tb: 0.6, p: 0.72, wob: 0.3 }, t + i * dv, dv));
+  return t0 + d;
+}
+function cherryParts(cx, cy, r) {
+  const rot = rnd(0, 3), poly = ell(cx, cy, r, r * 0.94, rot, 0, TAU, 40, 0.03);
+  const nav = 0.6 + rnd(-0.3, 0.3);
+  return { cx, cy, r, poly, nav: [cx + Math.cos(nav) * r * 0.6, cy + Math.sin(nav) * r * 0.6],
+    hi: ell(cx - r * 0.36, cy - r * 0.4, r * 0.25, r * 0.13, -0.7, 0, TAU, 16) };
+}
+function beanParts(cx, cy, rx, ry, ang) {
+  const c = Math.cos(ang), s = Math.sin(ang), crease = [];
+  for (let i = 0; i <= 10; i++) { const u = -0.78 + 1.56 * i / 10, x = u * rx, y = ry * 0.16 * Math.sin(Math.PI * u) + ry * 0.02; crease.push([cx + x * c - y * s, cy + x * s + y * c]); }
+  // the crease as a thin closed band (erased from the colour)
+  const band = []; const bw = ry * 0.07;
+  for (const p of crease) band.push([p[0] - s * bw, p[1] + c * bw]);
+  for (const p of crease.slice().reverse()) band.push([p[0] + s * bw, p[1] - c * bw]);
+  const a0 = rnd(0, 6);
+  return { poly: ell(cx, cy, rx, ry, ang, 0, TAU, 40, 0.05), outline: ell(cx, cy, rx, ry, ang, a0, a0 + Math.PI * 2.1, 44, 0.05), crease, band };
+}
+
+function cupParts(ccx, rimY, crx, cry) {
+  const cupL = bez([ccx - crx, rimY], [ccx - crx + 4, rimY + 92], [ccx - 88, rimY + 150], [ccx - 40, rimY + 156], 24);
+  const cupR = bez([ccx + crx, rimY], [ccx + crx - 4, rimY + 92], [ccx + 88, rimY + 150], [ccx + 40, rimY + 156], 24);
+  const bottom = [[ccx - 42, rimY + 156], [ccx, rimY + 160], [ccx + 42, rimY + 156]];
+  const xOn = (P, y) => { for (let i = 1; i < P.length; i++) if ((P[i - 1][1] - y) * (P[i][1] - y) <= 0) { const u = (y - P[i - 1][1]) / (P[i][1] - P[i - 1][1]); return P[i - 1][0] + (P[i][0] - P[i - 1][0]) * u; } return P[P.length - 1][0]; };
+  const b0 = rimY + 52, b1 = rimY + 84;
+  const band = [[xOn(cupL, b0), b0 + 3], [ccx, b0 + 7], [xOn(cupR, b0), b0 + 3], [xOn(cupR, b1), b1 + 3], [ccx, b1 + 8], [xOn(cupL, b1), b1 + 3]];
+  return { cupL, cupR, bottom, band, b0, b1, xOn };
+}
+
+// ---------- a página: O que acontece no seu corpo quando você toma energético? ----------
+// Uma página vertical comprida (1200 × ~5900 unidades). A câmera desce por ela, seção por seção.
+const CUE = {}; let VOC = null, CAM = [], DYN = [], SFX = [];
+const P2 = { skin: '#eab792', skinDk: '#c98f6c', hair: '#d8d3cb', tee: '#5b5754', can: '#dfe5ea', canDk: '#aab6bf', ice: '#8fc6dc',
+  brain: '#eea7a2', brainDk: '#cf7f7b', heart: '#d9463c', heartDk: '#a8352d', bed: '#9cb3c9', sheet: '#e9dfc9', sugar: '#fbf7ef',
+  tooth: '#f6f0e2', coffee: '#7a4a32', tub: '#9ec49a', body: '#d9cdbd', night: '#4d5d7a' };
+
+// ——— Sr. Sabetudo: cientista de cabelo branco, óculos, barba, jaleco. pose 'wow' (boca aberta, apontando para a direita) ou 'down' (apontando para baixo) ———
+function sabetudo(cx, cy, s, pose, t0) {
+  const Sx = (x, y) => [cx + x * s, cy + y * s];
+  const M = P => P.map(([x, y]) => Sx(x, y));
+  let t = t0;
+  // construção
+  PEN(M(ell(0, 0, 105, 125, 0, 0, TAU * 1.03, 30)), { layer: 'light', w: 1.3, p: .5 }, t, .12); t += .14;
+  // rosto
+  const face = M(ell(0, 10, 92, 112, 0, 0, TAU, 50, .02));
+  PEN(M(ell(0, 10, 92, 112, 0, 2.6, 2.6 + TAU * 1.02, 50, .02)), { w: 2.6 }, t, .5); t += .52;
+  // orelhas
+  PEN(M(ell(-96, 18, 16, 26, 0, 1.2, 5.2, 16)), { w: 2.2 }, t, .1); PEN(M(ell(96, 18, 16, 26, 0, -2, 2, 16)), { w: 2.2 }, t + .1, .1); t += .22;
+  // cabelo em nuvem
+  const hairP = []; for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.05 + .9 * i / 14), r = 118 + 16 * Math.sin(i * 2.3); hairP.push([Math.cos(a) * r, -10 + Math.sin(a) * r * 1.05]); }
+  PEN(M(hairP), { w: 2.4, wob: 1.6 }, t, .55); t += .57;
+  for (let k = 0; k < 6; k++) PEN(M([[-70 + k * 28, -95 - 8 * (k % 2)], [-58 + k * 28, -70], [-48 + k * 28, -88]]), { w: 1.4, p: .7 }, t + k * .05, .05);
+  t += .34;
+  // óculos
+  PEN(M(ell(-38, 0, 30, 24, 0, 0, TAU * 1.04, 24)), { w: 3.2 }, t, .16); PEN(M(ell(38, 0, 30, 24, 0, Math.PI, Math.PI + TAU * 1.04, 24)), { w: 3.2 }, t + .17, .16);
+  PEN(M([[-8, -4], [0, -8], [8, -4]]), { w: 2.6 }, t + .34, .05); t += .42;
+  // sobrancelhas e olhos
+  const up = pose === 'wow' ? -10 : 0;
+  PEN(M([[-62, -36 + up], [-40, -46 + up], [-18, -38 + up]]), { w: 3.4 }, t, .08); PEN(M([[18, -38 + up], [40, -46 + up], [62, -36 + up]]), { w: 3.4 }, t + .09, .08); t += .2;
+  PEN(M(ell(-38, 2, 7, 8, 0, 0, TAU * 1.1, 10)), { w: 4 }, t, .05); PEN(M(ell(38, 2, 7, 8, 0, 0, TAU * 1.1, 10)), { w: 4 }, t + .06, .05); t += .14;
+  // nariz
+  PEN(M([[0, 10], [-8, 38], [4, 46], [14, 40]]), { w: 2.2 }, t, .1); t += .12;
+  // barba (nuvem) e bigode
+  const beard = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * (-.05 + 1.1 * i / 16), r = 100 + 14 * Math.sin(i * 1.9); beard.push([Math.cos(a) * r * .98, 30 + Math.sin(a) * r * 1.25]); }
+  PEN(M(beard), { w: 2.4, wob: 1.8 }, t, .5); t += .52;
+  PEN(M([[-50, 62], [-26, 52], [0, 58], [26, 52], [50, 62]]), { w: 2.8, wob: 1.2 }, t, .14); t += .16;
+  // boca
+  if (pose === 'wow') { const m = M(ell(0, 84, 18, 22, 0, 0, TAU * 1.05, 20)); PEN(m, { w: 2.6 }, t, .12); BLOB(M(ell(0, 84, 16, 20, 0, 0, TAU, 20)), '#7a3b33', { dx: 3, dy: 2, a: .8, sp: 5 }, t + .1, .1); }
+  else PEN(M([[-26, 78], [0, 90], [26, 78]]), { w: 2.6 }, t, .1);
+  t += .26;
+  for (let k = 0; k < 5; k++) PEN(M([[-60 + k * 30, 110 + 6 * (k % 2)], [-52 + k * 30, 136], [-44 + k * 30, 116]]), { w: 1.3, p: .7 }, t + k * .04, .04);
+  t += .24;
+  // ombros + jaleco + camiseta
+  const coatL = M([[-70, 150], [-150, 200], [-185, 330], [-190, 420]]), coatR = M([[70, 150], [150, 200], [185, 330], [190, 420]]);
+  PEN(coatL, { w: 2.6 }, t, .2); PEN(coatR, { w: 2.6 }, t + .21, .2); t += .44;
+  PEN(M([[-44, 168], [-70, 260], [-40, 420]]), { w: 2.4 }, t, .16); PEN(M([[44, 168], [70, 260], [40, 420]]), { w: 2.4 }, t + .17, .16); t += .36;
+  const tee = M([[-44, 168], [0, 210], [44, 168], [70, 260], [40, 420], [-40, 420], [-70, 260]]);
+  // mão apontando
+  let hand;
+  if (pose === 'wow') {
+    hand = M([[120, 250], [170, 225], [240, 205], [262, 214], [246, 226], [196, 236], [200, 262], [176, 286], [130, 292]]);
+    PEN(M([[150, 340], [140, 300], [130, 292]]), { w: 2.4 }, t, .1);
+  } else {
+    hand = M([[150, 300], [178, 330], [190, 400], [182, 470], [170, 476], [164, 410], [140, 404], [120, 360]]);
+  }
+  PEN(hand.concat([hand[0]]), { w: 2.6 }, t, .3); t += .32;
+  // cor
+  BLOB(face, P2.skin, { dx: 8, dy: 6, a: .9, holes: [M(ell(-38, 0, 26, 20)), M(ell(38, 0, 26, 20)), M(beard.concat([[100, 20], [-100, 20]]))], ang: -.6, sp: 10 }, t, .22); t += .24;
+  BLOB(M(hairP.concat([[-96, -10], [96, -10]]).reverse()), P2.hair, { dx: 7, dy: 5, a: .6, ang: -.4, sp: 11 }, t, .12); t += .13;
+  BLOB(M(beard.concat([[-98, 30]])), P2.hair, { dx: 7, dy: 6, a: .5, ang: .4, sp: 11 }, t, .12); t += .13;
+  BLOB(tee, P2.tee, { dx: 7, dy: 6, a: .85, ang: 1.0, sp: 10 }, t, .12); t += .13;
+  BLOB(hand, P2.skin, { dx: 6, dy: 5, a: .9, ang: -.6, sp: 8 }, t, .1); t += .12;
+  return t;
+}
+
+// ——— lata genérica "VOLT ULTRA" ———
+function canDraw(cx, cy, s, t0, o = {}) {
+  const M = P => P.map(([x, y]) => [cx + x * s, cy + y * s]);
+  let t = t0;
+  PEN(M([[0, -330], [0, 330]]), { layer: 'light', w: 1.3, p: .5 }, t, .06); t += .08;
+  PEN(M(ell(0, -280, 125, 26, 0, Math.PI * .9, Math.PI * .9 + TAU * 1.03, 40)), { w: 2.8 }, t, .32); t += .34;
+  PEN(M(ell(0, -296, 108, 20, 0, Math.PI, TAU, 24)), { w: 1.8, p: .8 }, t, .1); t += .12;
+  PEN(M([[-125, -280], [-128, -240], [-128, 270]]), { w: 2.8 }, t, .26); PEN(M([[125, -280], [128, -240], [128, 270]]), { w: 2.8 }, t + .27, .26); t += .55;
+  PEN(M(ell(0, 270, 128, 26, 0, 0, Math.PI, 30)), { w: 2.8 }, t, .18); t += .2;
+  // anel do lacre
+  PEN(M(ell(20, -286, 24, 8, 0, 0, TAU * 1.05, 14)), { w: 2 }, t, .06); t += .08;
+  const body = M([[-126, -270], [126, -270], [128, 272], [0, 296], [-128, 272]]);
+  // raio
+  const bolt = M([[18, -190], [-50, -20], [-6, -20], [-36, 140], [52, -50], [8, -50], [44, -190]]);
+  PEN(bolt.concat([bolt[0]]), { w: 3.2 }, t, .4); t += .42;
+  CUE.canTxt = TXT('VOLT', cx - 62 * s, cy + 200 * s, 64 * s, { f: 'CB', k: .9 }, t, .4); t += .42;
+  TXT('ULTRA', cx - 50 * s, cy + 246 * s, 40 * s, { f: 'CM', k: .8, sp: 1.2 }, t, .3); t += .32;
+  BLOB(body, P2.can, { dx: 9, dy: 6, a: .85, holes: [M([[-96, -250], [-80, -250], [-80, 250], [-96, 250]])], ang: .9, sp: 12 }, t, .3); t += .31;
+  BLOB(M([[60, -268], [126, -268], [128, 270], [60, 284]]), P2.canDk, { dx: 9, dy: 6, a: .45, ang: .9, sp: 12 }, t, .1); t += .11;
+  BLOB(bolt, P2.ice, { dx: 6, dy: 5, a: .9, ang: -.5, sp: 7 }, t, .14); t += .16;
+  return t;
+}
+
+// ——— cérebro (contorno ondulado) ———
+function brainPoly(cx, cy, rx, ry) { const P = []; for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; const k = 1 + .07 * Math.sin(a * 9) + .03 * Math.sin(a * 17); P.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k * (Math.sin(a) > 0 ? .8 : 1)]); } return P; }
+function brainFolds(cx, cy, rx, ry) {
+  const F = []; const r = mulberry(77);
+  for (let k = 0; k < 9; k++) { const x0 = cx + (r() - .5) * rx * 1.3, y0 = cy + (r() - .6) * ry * 1.1; const P = []; for (let j = 0; j < 6; j++) P.push([x0 + j * rx * .09 * (r() < .5 ? 1 : -1) + Math.sin(j * 1.7 + k) * rx * .06, y0 + Math.cos(j * 2.1 + k) * ry * .12 + j * ry * .03]); F.push(P); }
+  return F;
+}
+function heartPoly(cx, cy, s) { const P = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU; const x = 16 * Math.pow(Math.sin(a), 3), y = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); P.push([cx + x * s, cy + y * s]); } return P; }
+function warn(cx, cy, s, t0) {
+  const tri = [[cx, cy - 60 * s], [cx + 66 * s, cy + 52 * s], [cx - 66 * s, cy + 52 * s]];
+  PEN(tri.concat([tri[0], tri[1]]), { w: 3.6, layer: 'coral', wob: .6 }, t0, .3);
+  PEN([[cx, cy - 22 * s], [cx, cy + 16 * s]], { w: 5, layer: 'coral' }, t0 + .32, .08);
+  PEN(ell(cx, cy + 34 * s, 4 * s, 4 * s, 0, 0, TAU, 8), { w: 5, layer: 'coral' }, t0 + .42, .04);
+  BLOB(tri, C.mustard, { dx: 7, dy: 6, a: .55, ang: -.4, sp: 9 }, t0 + .48, .14);
+  return t0 + .64;
+}
+function boxPoly(x, y, w, h) { return [[x, y], [x + w, y + 2], [x + w - 2, y + h], [x + 1, y + h - 2]]; }
+function boxDraw(x, y, w, h, o, t0, d) { return PEN(boxPoly(x, y, w, h).concat([[x, y], [x + w * .2, y]]), { w: o.w ?? 2.4, layer: o.layer, ta: .05, tb: .05, wob: .7 }, t0, d); }
+
+function squeeze(fn, k) { const n0 = EL.length, r = fn(); const t0 = EL[n0] ? EL[n0].t0 : 0; for (let i = n0; i < EL.length; i++) { EL[i].t0 = t0 + (EL[i].t0 - t0) * k; EL[i].d = Math.max(EL[i].d * k, 1 / FPS); } return t0 + (r - t0) * k; }
+function buildPage() {
+  R = mulberry(20261207);
+  let t;
+  // ================= S1 gancho: a pergunta, o Sr. Sabetudo, a lata (0–11 s) =================
+  TXT('O que acontece', 110, 160, 92, { f: 'CB', k: .85 }, .3, .8);
+  TXT('no seu corpo', 160, 262, 92, { f: 'CB', k: .85 }, 1.15, .7);
+  TXT('quando você toma', 120, 360, 78, { f: 'CB', k: .85 }, 1.9, .7);
+  BLOB(boxPoly(196, 392, 690, 108), C.mustard, { dx: 10, dy: 8, a: .9, ang: -.2, sp: 14 }, 2.65, .25);
+  TXT('ENERGÉTICO?', 220, 480, 104, { f: 'CB', k: .9 }, 2.92, .8);
+  PEN([[210, 512], [520, 520], [880, 508]], { w: 5, layer: 'coral', ta: .1, tb: .1 }, 3.75, .25);
+  t = squeeze(() => sabetudo(300, 760, 1.0, 'wow', 4.1), .55);
+  t = squeeze(() => canDraw(900, 820, .82, t + .1), .7);
+  CUE.s1end = t;   // ~ 10.6
+  arrow([[560, 900], [640, 1010], [640, 1120]], { w: 4.4 }, t + .05, .4);
+
+  // ================= S2 o corpo; o cérebro (11–30 s) =================
+  const bx = 600, by = 1600;
+  t = 11.0;
+  // silhueta de perfil frontal
+  const head = ell(bx, by - 260, 120, 140, 0, 0, TAU, 50);
+  PEN(ell(bx, by - 260, 120, 140, 0, 2.2, 2.2 + TAU * 1.02, 50), { w: 2.6 }, t, .5); t += .52;
+  PEN([[bx - 46, by - 128], [bx - 50, by - 70], [bx - 210, by - 30], [bx - 260, by + 60], [bx - 270, by + 420]], { w: 2.6 }, t, .5); t += .52;
+  PEN([[bx + 46, by - 128], [bx + 50, by - 70], [bx + 210, by - 30], [bx + 260, by + 60], [bx + 270, by + 420]], { w: 2.6 }, t, .5); t += .52;
+  const torso = [[bx - 46, by - 128], [bx - 50, by - 70], [bx - 210, by - 30], [bx - 260, by + 60], [bx - 270, by + 420], [bx + 270, by + 420], [bx + 260, by + 60], [bx + 210, by - 30], [bx + 50, by - 70], [bx + 46, by - 128]];
+  BLOB(head, P2.body, { dx: 8, dy: 6, a: .45, ang: -.5, sp: 14 }, t, .2);
+  BLOB(torso, P2.body, { dx: 8, dy: 6, a: .45, ang: -.5, sp: 16, stop: .85 }, t + .2, .3); t += .55;
+  const br = brainPoly(bx, by - 290, 92, 72);
+  PEN(br.concat([br[0], br[1]]), { w: 2.4, wob: .8 }, t, .5); t += .52;
+  brainFolds(bx, by - 290, 92, 72).forEach((F, i) => PEN(F, { w: 1.6, p: .8 }, t + i * .06, .06)); t += .6;
+  BLOB(br, P2.brain, { dx: 7, dy: 5, a: .92, ang: -.5, sp: 9 }, t, .25); t += .27;
+  const hp = heartPoly(bx - 40, by + 120, 5.2);
+  PEN(hp, { w: 2.6 }, t, .35); t += .37;
+  BLOB(hp, P2.heart, { dx: 6, dy: 5, a: .92, ang: -.6, sp: 8 }, t, .2); t += .22;
+  TXT('cérebro', bx + 140, by - 390, 50, { f: 'CM' }, t, .35); PEN([[bx + 135, by - 400], [bx + 90, by - 330]], { w: 1.6 }, t + .36, .08); t += .5;
+  TXT('coração', bx + 150, by + 60, 50, { f: 'CM' }, t, .35); PEN([[bx + 145, by + 70], [bx + 30, by + 110]], { w: 1.6 }, t + .36, .1); t += .5;
+  CUE.brain = [bx, by - 290];
+  // cópia ampliada: receptores (corte casado em 17.0)
+  const ry0 = 2450, rcx = 600;
+  t = 17.4;
+  const mem = []; for (let i = 0; i <= 40; i++) { const x = 90 + i * 26; mem.push([x, ry0 + 8 * Math.sin(i * .7)]); }
+  PEN(mem, { w: 2.8 }, t, .7); t += .72;
+  const recX = [260, 480, 720, 940];
+  recX.forEach((x, i) => { PEN([[x - 46, ry0 - 2], [x - 40, ry0 - 60], [x - 20, ry0 - 70], [x - 18, ry0 - 30], [x + 18, ry0 - 30], [x + 20, ry0 - 70], [x + 40, ry0 - 60], [x + 46, ry0 - 2]], { w: 2.6 }, t + i * .22, .2); });
+  t += .95;
+  recX.forEach((x, i) => BLOB([[x - 46, ry0], [x - 40, ry0 - 60], [x - 20, ry0 - 70], [x - 18, ry0 - 30], [x + 18, ry0 - 30], [x + 20, ry0 - 70], [x + 40, ry0 - 60], [x + 46, ry0]], '#b9a8d6', { dx: 6, dy: 5, a: .85, sp: 7 }, t + i * .06, .06));
+  t += .3;
+  BLOB([[90, ry0 + 4], [1130, ry0 + 4], [1130, ry0 + 140], [90, ry0 + 140]], P2.brain, { dx: 8, dy: 6, a: .6, ang: .2, sp: 16 }, t, .3); t += .32;
+  TXT('receptores', 120, ry0 + 110, 46, { f: 'CM' }, t, .4); t += .45;
+  CUE.rec = { ry0, recX };
+  // legenda: adenosina / cafeína
+  PEN(ell(160, ry0 - 330, 26, 26, 0, 0, TAU * 1.05, 18), { w: 2.4 }, 22.0, .1);
+  TXT('adenosina = cansaço', 205, ry0 - 316, 46, { f: 'CM' }, 22.12, .6);
+  const hexP = (x, y, r) => Array.from({ length: 7 }, (_, i) => [x + r * Math.cos(i / 6 * TAU), y + r * Math.sin(i / 6 * TAU)]);
+  PEN(hexP(160, ry0 - 240, 28), { w: 2.4 }, 25.0, .12); BLOB(hexP(160, ry0 - 240, 28), C.mustard, { dx: 5, dy: 4, a: .95, sp: 7 }, 25.13, .08);
+  TXT('cafeína bloqueia', 205, ry0 - 226, 46, { f: 'CM' }, 25.25, .55);
+  CUE.molA = 22.6; CUE.molC = 25.9; CUE.block = 27.2;
+  TXT('= mais alerta', 620, ry0 + 260, 56, { f: 'CB', k: .85 }, 27.6, .5);
+  PEN([[610, ry0 + 280], [960, ry0 + 284]], { w: 4, layer: 'coral' }, 28.15, .2);
+
+  // ================= S3 o coração (30–46 s) =================
+  const hy = 3200, hcx = 380;
+  t = 30.6;
+  const H2 = heartPoly(hcx, hy, 13);
+  PEN(H2, { w: 3, ta: .05, tb: .05 }, t, .7); t += .72;
+  PEN([[hcx - 40, hy - 150], [hcx - 50, hy - 230], [hcx - 10, hy - 250]], { w: 2.6 }, t, .15); PEN([[hcx + 40, hy - 160], [hcx + 60, hy - 240], [hcx + 110, hy - 230]], { w: 2.6 }, t + .16, .15); t += .34;
+  BLOB(H2, P2.heart, { dx: 9, dy: 7, a: .92, holes: [ell(hcx - 90, hy - 80, 40, 22, -.6, 0, TAU, 16)], ang: -.6, sp: 12 }, t, .4); t += .42;
+  // medidor
+  const gx = 860, gy = 3240, gr = 170;
+  PEN(ell(gx, gy, gr, gr, 0, Math.PI, TAU, 40), { w: 2.8 }, t, .4); PEN([[gx - gr, gy], [gx + gr, gy]], { w: 2.4 }, t + .42, .12); t += .58;
+  BLOB([...ell(gx, gy, gr, gr, 0, Math.PI, Math.PI * 1.55, 20), [gx, gy]], '#bfd39a', { dx: 6, dy: 5, a: .8, sp: 9 }, t, .1);
+  BLOB([...ell(gx, gy, gr, gr, 0, Math.PI * 1.55, Math.PI * 1.8, 12), [gx, gy]], C.mustard, { dx: 6, dy: 5, a: .85, sp: 9 }, t + .1, .08);
+  BLOB([...ell(gx, gy, gr, gr, 0, Math.PI * 1.8, TAU, 12), [gx, gy]], C.coral, { dx: 6, dy: 5, a: .8, sp: 9 }, t + .18, .08); t += .3;
+  TXT('batimentos', gx - 120, gy + 70, 46, { f: 'CM' }, t, .4); t += .45;
+  CUE.gauge = [gx, gy, gr]; CUE.beat0 = 33.4;
+  // batimentos acelerando: tiques coral em volta do coração
+  const beats = []; { let b = 33.4, iv = .85; while (b < 45.5) { beats.push(b); b += iv; iv = Math.max(.42, iv * .95); } }
+  CUE.beats = beats;
+  beats.slice(0, 10).forEach((b, i) => { const a = -2.4 + i * .5; PEN([[hcx + Math.cos(a) * 250, hy - 30 + Math.sin(a) * 230], [hcx + Math.cos(a) * 300, hy - 30 + Math.sin(a) * 270]], { w: 3, layer: 'coral', ta: .2, tb: .2 }, b, .06); });
+  TXT('pressão ↑', 640, hy + 210, 54, { f: 'CB', k: .85 }, 38.8, .45);
+  TXT('palpitações', 640, hy + 290, 54, { f: 'CB', k: .85 }, 42.4, .5);
+  warn(1010, hy + 240, 1, 43.2);
+  BLOB(H2, P2.heartDk, { dx: 9, dy: 7, a: .5, amp: 1, holes: [ell(hcx - 40, hy - 40, 120, 90, -.4, 0, TAU, 24)], ang: -.6, sp: 12 }, 40.0, .3);
+
+  // ================= S4 o sono (46–63 s) =================
+  const sy = 3950;
+  t = 46.6;
+  // cama
+  PEN([[120, sy + 120], [700, sy + 120]], { w: 2.8 }, t, .3); PEN([[120, sy + 40], [120, sy + 200]], { w: 2.8 }, t + .31, .12); PEN([[700, sy + 80], [700, sy + 200]], { w: 2.8 }, t + .44, .1); t += .58;
+  const pillow = ell(200, sy + 70, 70, 30, -.1, 0, TAU, 24); PEN(pillow, { w: 2.4 }, t, .2); t += .22;
+  const headS = ell(240, sy + 40, 46, 48, 0, 0, TAU, 24); PEN(headS, { w: 2.6 }, t, .2); t += .22;
+  // olho aberto, olhando para o relógio
+  PEN(ell(258, sy + 30, 9, 6, 0, 0, TAU * 1.05, 10), { w: 2.6 }, t, .06); PEN(ell(262, sy + 30, 3, 3, 0, 0, TAU, 6), { w: 3.4 }, t + .07, .03); t += .14;
+  const blanket = [[270, sy + 70], [420, sy + 40], [690, sy + 60], [700, sy + 120], [270, sy + 120]];
+  PEN(blanket.slice(0, 4), { w: 2.6 }, t, .3); t += .32;
+  BLOB(blanket, P2.bed, { dx: 8, dy: 6, a: .85, ang: -.3, sp: 12 }, t, .2); BLOB(headS, P2.skin, { dx: 6, dy: 5, a: .9, sp: 8 }, t + .2, .08); BLOB(pillow, P2.sheet, { dx: 6, dy: 5, a: .9, sp: 8 }, t + .28, .06); t += .4;
+  // relógio
+  const ck = [900, sy - 20, 90];
+  t = circleStroke(ck[0], ck[1], ck[2], { w: 2.8 }, t, .3) + .02;
+  for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; PEN([[ck[0] + Math.cos(a) * 74, ck[1] + Math.sin(a) * 74], [ck[0] + Math.cos(a) * 84, ck[1] + Math.sin(a) * 84]], { w: 2, ta: .2, tb: .2 }, t + k * .015, .015); }
+  t += .22;
+  PEN([[ck[0], ck[1]], [ck[0] + 30, ck[1] - 34]], { w: 3.4 }, t, .08); PEN([[ck[0], ck[1]], [ck[0], ck[1] - 66]], { w: 2.6 }, t + .1, .08); t += .22;
+  TXT('2:00', ck[0] - 46, ck[1] + 150, 60, { f: 'CB', k: .9 }, t, .3); t += .35;
+  BLOB(ell(ck[0], ck[1], ck[2], ck[2], 0, 0, TAU, 30), P2.night, { dx: 7, dy: 6, a: .35, sp: 10 }, t, .15);
+  TXT('a cafeína ainda age', 300, sy + 280, 52, { f: 'CM' }, 50.8, .7);
+  TXT('por várias horas', 330, sy + 345, 52, { f: 'CM' }, 51.6, .6);
+  // ciclo
+  const cy0 = sy + 680, cx0 = 600, crr = 210;
+  const nodes = [['sono ruim', -Math.PI / 2], ['cansaço', 0], ['energético', Math.PI / 2], ['sono ruim', Math.PI]];
+  t = 57.2;
+  nodes.forEach(([s, a], i) => {
+    const x = cx0 + Math.cos(a) * crr, y = cy0 + Math.sin(a) * crr;
+    const w = s.length * 22 + 30; BLOB(boxPoly(x - w / 2, y - 34, w, 64), i === 2 ? C.mustard : '#e8dcc5', { dx: 6, dy: 5, a: .85, sp: 10 }, t, .1);
+    TXT(s, x - w / 2 + 14, y + 14, 46, { f: 'CB', k: .85 }, t + .1, .35);
+    const a1 = a + .55, a2 = a + Math.PI / 2 - .55;
+    if (i < 3) arrow(ell(cx0, cy0, crr, crr, 0, a1, a2, 12), { w: 3.8, head: 18 }, t + .5, .35);
+    t += 1.0;
+  });
+  CUE.cycle = [cx0, cy0, crr];
+
+  // ================= S5 o açúcar (63–75 s) =================
+  const uy = 5000;
+  t = 63.4;
+  const cEnd = squeeze(() => canDraw(240, uy, .6, t), .7);
+  // lata aberta: o anel levantado
+  PEN([[252, uy - 176], [262, uy - 210], [290, uy - 212]], { w: 2.4 }, cEnd, .1);
+  CUE.pop = cEnd + .05;
+  // cubos
+  let k = 0; t = cEnd + .3;
+  const cubes = [];
+  for (let row = 0; row < 3; row++) for (let col = 0; col < 4 - row; col++) { const x = 440 + col * 82 + row * 41, y = uy + 200 - row * 78; cubes.push([x, y]); }
+  cubes.forEach(([x, y], i) => { const P = boxPoly(x, y, 68, 66); PEN(P.concat([P[0]]), { w: 2.3 }, t + i * .2, .14); BLOB(P, P2.sugar, { dx: 5, dy: 4, a: .9, sp: 7 }, t + i * .2 + .1, .06); PEN([[x + 8, y + 12], [x + 20, y + 10]], { w: 1.2, layer: 'light' }, t + i * .2 + .15, .03); });
+  CUE.cubes = cubes.map((_, i) => t + i * .2);
+  t += cubes.length * .2 + .2;
+  // balança
+  const scx = 960, scy = uy + 170;
+  PEN(boxPoly(scx - 110, scy, 220, 90).concat([[scx - 110, scy]]), { w: 2.6 }, t, .3); circleStroke(scx, scy + 45, 30, { w: 2.2 }, t + .32, .12);
+  PEN([[scx, scy + 45], [scx + 22, scy + 28]], { w: 3, layer: 'coral' }, t + .46, .06);
+  BLOB(boxPoly(scx - 110, scy, 220, 90), '#c9d3d8', { dx: 7, dy: 5, a: .85, sp: 10 }, t + .52, .1); t += .7;
+  TXT('peso', scx - 50, scy + 150, 48, { f: 'CM' }, t, .25); t += .3;
+  // dente
+  const tooth = [[860, uy - 180], [900, uy - 200], [940, uy - 186], [980, uy - 200], [1020, uy - 180], [1010, uy - 100], [990, uy - 20], [966, uy - 30], [950, uy - 90], [930, uy - 90], [914, uy - 30], [890, uy - 20], [870, uy - 100]];
+  PEN(tooth.concat([tooth[0]]), { w: 2.6 }, t, .4); BLOB(tooth, P2.tooth, { dx: 6, dy: 5, a: .9, holes: [ell(990, uy - 150, 12, 9, 0, 0, TAU, 12)], sp: 8 }, t + .42, .12);
+  BLOB(ell(990, uy - 150, 12, 9, 0, 0, TAU, 12), '#6b4a3a', { dx: 3, dy: 2, a: .85, sp: 4 }, t + .56, .05); t += .65;
+  TXT('cáries', 880, uy + 30, 48, { f: 'CM' }, t, .3); t += .4;
+  TXT('metabolismo', 420, uy + 380, 52, { f: 'CM' }, 72.0, .5);
+
+  // ================= S6 o alerta: somar a cafeína do dia (75–89 s) =================
+  const ay = 5800;
+  t = 75.6;
+  warn(160, ay - 320, 1.1, t); t += .7;
+  TXT('crianças e adolescentes:', 250, ay - 320, 50, { f: 'CB', k: .85 }, t, .8);
+  TXT('evitem energéticos', 250, ay - 262, 50, { f: 'CB', k: .85 }, t + .85, .6);
+  PEN([[248, ay - 240], [620, ay - 236]], { w: 4, layer: 'coral' }, t + 1.5, .2);
+  // xícara de café
+  t = 81.0;
+  const cup = [[120, ay - 40], [260, ay - 40], [248, ay + 90], [132, ay + 90]];
+  PEN(cup.concat([cup[0]]), { w: 2.6 }, t, .3); PEN(ell(272, ay + 20, 28, 34, 0, -1.4, 1.4, 14), { w: 2.4 }, t + .32, .1);
+  BLOB(cup, '#efe6d6', { dx: 6, dy: 5, a: .8, sp: 9 }, t + .44, .08); BLOB(ell(190, ay - 40, 66, 10, 0, 0, TAU, 20), P2.coffee, { dx: 4, dy: 3, a: .9, sp: 6 }, t + .52, .06);
+  TXT('café', 140, ay + 150, 46, { f: 'CM' }, t + .6, .25);
+  PEN([[300, ay + 20], [330, ay + 20]], { w: 3 }, t + .9, .06); PEN([[315, ay + 5], [315, ay + 35]], { w: 3 }, t + .97, .06);
+  squeeze(() => canDraw(420, ay + 20, .34, t + 1.1), .55);
+  PEN([[500, ay + 20], [530, ay + 20]], { w: 3 }, 84.4, .06); PEN([[515, ay + 5], [515, ay + 35]], { w: 3 }, 84.47, .06);
+  const tub = [[560, ay - 60], [700, ay - 60], [700, ay + 100], [560, ay + 100]];
+  PEN(tub.concat([tub[0]]), { w: 2.6 }, 84.6, .3); PEN([[552, ay - 60], [708, ay - 60], [708, ay - 90], [552, ay - 90], [552, ay - 60]], { w: 2.4 }, 84.92, .2);
+  BLOB(tub, P2.tub, { dx: 6, dy: 5, a: .85, sp: 9 }, 85.14, .1);
+  TXT('pré-treino', 548, ay + 160, 46, { f: 'CM' }, 85.3, .3);
+  // medidor somando
+  const mx = 900, mTop = ay - 260, mH = 400;
+  PEN(boxPoly(mx, mTop, 110, mH).concat([[mx, mTop]]), { w: 2.8 }, 81.4, .4);
+  [[83.2, 120, C.mustard], [85.0, 150, C.mustard], [86.6, 110, C.coral]].reduce((acc, [tt, hh, col]) => { BLOB(boxPoly(mx + 6, mTop + mH - acc - hh, 98, hh - 4), col, { dx: 6, dy: 4, a: .9, ang: 0, sp: 9 }, tt, .3); return acc + hh; }, 0);
+  TXT('cafeína do dia', mx - 70, mTop - 30, 44, { f: 'CM' }, 82.0, .4);
+  PEN([[mx - 20, mTop + 40], [mx + 130, mTop + 40]], { w: 3, layer: 'coral' }, 87.2, .2);
+  TXT('limite', mx + 120, mTop + 52, 40, { f: 'CM', layer: 'coral' }, 87.45, .25);
+
+  // ================= S7 enquete e despedida (89–111 s) =================
+  const qy = 6450;
+  t = 89.4;
+  TXT('E você?', 140, qy - 420, 90, { f: 'CB', k: .9 }, t, .5); t += .6;
+  const opts = ['TODOS OS DIAS', 'ÀS VEZES', 'NUNCA'];
+  opts.forEach((s, i) => { const y = qy - 300 + i * 120; boxDraw(140, y, 60, 60, {}, t, .2); TXT(s, 230, y + 50, 62, { f: 'CB', k: .85 }, t + .22, .5); t += .8; });
+  BLOB(boxPoly(140, qy - 180, 60, 60), C.mustard, { dx: 5, dy: 4, a: .9, sp: 8, stop: .6 }, t, .2); t += .3;   // um quadrinho pela metade
+  t = squeeze(() => sabetudo(860, qy - 160, .82, 'down', 93.0), .6);
+  arrow([[800, qy + 260], [760, qy + 380], [700, qy + 470]], { w: 4.6 }, t + .1, .5);
+  TXT('comenta aqui!', 160, qy + 420, 72, { f: 'CB', k: .9 }, t + .7, .6);
+  BLOB(boxPoly(140, qy + 360, 520, 90), C.mustard, { dx: 8, dy: 6, a: .6, sp: 12 }, t + 1.4, .25);
+  TXT('Siga o Sr. Sabetudo!', 180, qy + 560, 74, { f: 'CB', k: .9 }, 101.0, .9);
+  PEN([[170, qy + 590], [820, qy + 598]], { w: 5, layer: 'coral' }, 102.0, .3);
+  TXT('qual o próximo item?', 220, qy + 650, 56, { f: 'CM' }, 102.4, .7);
+  CUE.done = 106.0;
+
+  // ================= câmera =================
+  const zW = .9;   // largura inteira da página
+  CAM = [
+    { t: 0, x: 520, y: 330, z: 1.35, r: -1.5, k: 'd' },
+    { t: 3.9, x: 540, y: 360, z: 1.3, r: -1.2, k: 'd' },
+    { t: 4.8, x: 590, y: 900, z: 1.08, r: .6, k: 'g' },             // pinça: o Sabetudo e a lata
+    { t: 10.7, x: 590, y: 910, z: 1.06, r: .4, k: 'd' },
+    { t: 11.6, x: 600, y: 1720, z: 1.08, r: -.8, k: 'g' },          // o corpo
+    { t: 15.6, x: 600, y: 1700, z: 1.1, r: -.6, k: 'd' },
+    { t: 16.95, x: CUE.brain[0], y: CUE.brain[1] + 40, z: 3.2, r: -.6, k: 'i' },   // push no cérebro…
+    { t: 16.95, x: 610, y: 2440, z: 3.2 * 92 / 520, r: .8, k: 'c' },  // …corte casado: os receptores
+    { t: 17.8, x: 610, y: 2500, z: 1.08, r: .8, k: 'g' },
+    { t: 29.6, x: 610, y: 2500, z: 1.1, r: .4, k: 'd' },
+    { t: 30.6, x: 600, y: 3330, z: 1.04, r: -1.0, k: 'g' },         // o coração
+    { t: 46.0, x: 600, y: 3330, z: 1.06, r: -.6, k: 'd' },
+    { t: 46.8, x: 580, y: 4150, z: 1.15, r: 1.5, k: 'g' },          // giro: a cama
+    { t: 56.6, x: 580, y: 4160, z: 1.12, r: 1.0, k: 'd' },
+    { t: 57.4, x: 600, y: 4760, z: 1.12, r: -1.0, k: 'g' },         // o ciclo
+    { t: 62.8, x: 600, y: 4770, z: 1.12, r: -.6, k: 'd' },
+    { t: 63.6, x: 600, y: 5210, z: 1.05, r: .8, k: 'g' },           // o açúcar
+    { t: 74.8, x: 600, y: 5220, z: 1.06, r: .5, k: 'd' },
+    { t: 75.6, x: 600, y: 5820, z: 1.04, r: -.8, k: 'g' },          // o alerta
+    { t: 88.8, x: 600, y: 5830, z: 1.05, r: -.5, k: 'd' },
+    { t: 89.6, x: 600, y: 6660, z: .97, r: .7, k: 'g' },            // a enquete
+    { t: 104.8, x: 600, y: 6670, z: .98, r: .3, k: 'd' },
+    { t: 106.6, x: 600, y: 3420, z: 1920 / 7150, r: 0, k: 'g' },   // a página inteira
+    { t: FULL, x: 600, y: 3420, z: 1920 / 7150, r: 0, k: 'd' }];
+  CUE.beats.slice(0, 14).forEach(b => { /* punch-ins leves no coração */ });
+  [33.4, 37.2, 41.0, 44.2].forEach(b => { const i = CAM.findIndex(c => c.t > b); const base = { x: 600, y: 3330, r: -.8 }; CAM.splice(i, 0, { t: b, ...base, z: 1.05, k: 'd' }, { t: b + .14, ...base, z: 1.12, k: 'p' }, { t: b + .7, ...base, z: 1.05, k: 'g' }); });
+  CAM.forEach((b, i) => { if (i && (b.k === 'g' || b.k === 'p' || b.k === 'i') && b.t > CAM[i - 1].t) SFX.push({ t: CAM[i - 1].t, type: b.k === 'p' ? 'punch' : 'gesture', d: b.t - CAM[i - 1].t, pan: 0 }); });
+  SFX.push({ t: 16.95, type: 'cut', d: 0, pan: 0 }, { t: CUE.pop, type: 'pop', d: 0, pan: -.3 });
+  CUE.beats.forEach(b => SFX.push({ t: b, type: 'beat', d: 0, pan: -.2 }));
+  CUE.cubes.forEach(b => SFX.push({ t: b, type: 'cube', d: 0, pan: .1 }));
+  [.0, .55, 1.1, 1.65].forEach((o, i) => SFX.push({ t: CUE.molA + o, type: 'plic', d: 0, pan: -.4 + i * .3 }));
+  [.0, .5, 1.0, 1.5].forEach((o, i) => SFX.push({ t: CUE.molC + o, type: 'plicC', d: 0, pan: -.4 + i * .3 }));
+
+  // ================= atores em tela: moléculas, ponteiro =================
+  // adenosina chega e encaixa (22.6–24.8); a cafeína chega (25.9–27.4), ocupa e a adenosina é empurrada para fora
+  DYN.push({ t0: CUE.molA - .1, t1: 30.6, draw(t, c) {
+    const { ry0, recX } = CUE.rec;
+    ctx.save(); ctx.lineWidth = 3.2 * c.z; ctx.lineCap = 'round';
+    recX.forEach((x, i) => {
+      const ta = CUE.molA + i * .55, tc = CUE.molC + i * .5;
+      // adenosina
+      let ua = eio(clamp((t - ta) / 1.0)), ax = lerp(x - 180 + i * 40, x, ua), ay = lerp(ry0 - 380, ry0 - 52, ua);
+      if (t > tc) { const v = eo(clamp((t - tc - .2) / .8)); ax = lerp(x, x + 120 + 30 * i, v) - 0; ay = lerp(ry0 - 52, ry0 - 300 - 30 * (i % 2), v); }
+      if (t > ta - .05) {
+        const [X, Y] = toScreen(c, ax, ay);
+        ctx.strokeStyle = '#43362e'; ctx.fillStyle = '#f3eadb'; ctx.beginPath(); ctx.arc(X, Y, 24 * c.z, 0, TAU); ctx.fill(); ctx.stroke();
+      }
+      // cafeína
+      if (t > tc - .05) {
+        const u = eio(clamp((t - tc) / .9)), cx_ = lerp(x + 200, x, u), cy_ = lerp(ry0 - 420, ry0 - 48, u), [X, Y] = toScreen(c, cx_, cy_);
+        ctx.fillStyle = '#f1c04f'; ctx.strokeStyle = '#43362e'; ctx.beginPath();
+        for (let k = 0; k <= 6; k++) { const a = k / 6 * TAU + c.r; const px = X + 28 * c.z * Math.cos(a), py = Y + 28 * c.z * Math.sin(a); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        ctx.fill(); ctx.stroke();
+        if (t > CUE.block + i * .15) { const [Bx, By] = toScreen(c, x + 70, ry0 - 150); ctx.strokeStyle = '#dc6a4c'; ctx.lineWidth = 4 * c.z; const s = 14 * c.z * eo(clamp((t - CUE.block - i * .15) / .2));
+          ctx.beginPath(); ctx.moveTo(Bx - s, By - s); ctx.lineTo(Bx + s, By + s); ctx.moveTo(Bx + s, By - s); ctx.lineTo(Bx - s, By + s); ctx.stroke(); ctx.lineWidth = 3.2 * c.z; }
+      }
+    });
+    ctx.restore(); } });
+  // ponteiro do medidor: sobe com os batimentos
+  DYN.push({ t0: 32.6, t1: 47.0, draw(t, c) {
+    const [gx, gy, gr] = CUE.gauge, v = clamp((t - 33.4) / 11), a = Math.PI * (1.12 + .74 * eio(v)) + .03 * Math.sin(t * 9) * v;
+    const [X, Y] = toScreen(c, gx, gy), [X2, Y2] = toScreen(c, gx + Math.cos(a) * gr * .85, gy + Math.sin(a) * gr * .85);
+    ctx.save(); ctx.strokeStyle = '#43362e'; ctx.lineWidth = 5 * c.z; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X2, Y2); ctx.stroke();
+    ctx.fillStyle = '#43362e'; ctx.beginPath(); ctx.arc(X, Y, 9 * c.z, 0, TAU); ctx.fill(); ctx.restore(); } });
+  // coração pulsando: um halo coral que bate junto
+  DYN.push({ t0: 33.3, t1: 46.0, draw(t, c) {
+    let k = -1; for (let i = 0; i < CUE.beats.length; i++) if (t >= CUE.beats[i]) k = i; if (k < 0) return;
+    const u = (t - CUE.beats[k]) / .35; if (u > 1) return;
+    const [X, Y] = toScreen(c, 380, 3200); ctx.save(); ctx.strokeStyle = `rgba(220,106,76,${.55 * (1 - u)})`; ctx.lineWidth = 6 * c.z;
+    ctx.beginPath(); ctx.arc(X, Y - 20 * c.z, (240 + 60 * u) * c.z, 0, TAU); ctx.stroke(); ctx.restore(); } });
+
+  // ================= legendas (o texto do roteiro, lido) =================
+  const L = [
+    [.6, 'E se eu te mostrasse o que acontece dentro do seu corpo depois de um energético?'],
+    [11.6, 'Quando você toma energético, a cafeína começa a agir no seu cérebro.'],
+    [17.8, 'Ela bloqueia a adenosina, que ajuda o corpo a perceber o cansaço.'],
+    [24.4, 'Resultado: mais alerta, mesmo quando o corpo precisa descansar.'],
+    [30.8, 'Mas não é só o cérebro que sente os efeitos.'],
+    [35.4, 'Conforme a dose e a sensibilidade, o coração pode acelerar e a pressão subir.'],
+    [42.4, 'Algumas pessoas também sentem palpitações.'],
+    [46.8, 'E o efeito da cafeína pode durar várias horas.'],
+    [51.6, 'Você pode ter dificuldade para dormir, mesmo sentindo que o efeito passou.'],
+    [57.4, 'E dormir mal faz você acordar cansado... e querer mais uma lata.'],
+    [63.6, 'Outro detalhe que muita gente ignora: o açúcar.'],
+    [68.4, 'Algumas versões têm muito. Em excesso: peso, cáries e problemas metabólicos.'],
+    [75.8, 'Atenção: crianças e adolescentes devem evitar bebidas energéticas.'],
+    [81.2, 'Adultos: observem a cafeína total do dia — café, energéticos e pré-treino.'],
+    [89.6, 'E você? Toma energético todos os dias, às vezes ou nunca?'],
+    [95.2, 'Comenta aqui embaixo e compartilha com quem não começa o dia sem uma lata!'],
+    [101.2, 'Siga o Sr. Sabetudo e comente: qual o próximo item você quer ver?'],
+  ];
+  VOC = { cues: L.map(([t0, text], i) => ({ id: 'c' + i, t0, t1: i < L.length - 1 ? L[i + 1][0] - .15 : 106.4, text })) };
+}
+
+// ---------- camera ----------
+const gease = u => 0.45 * eio(u) + 0.55 * eo(u);
+const sstep = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+function cam(t) {
+  let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1].t) i++;
+  const a = CAM[i], b = CAM[i + 1], span = b.t - a.t, u0 = span > 1e-6 ? clamp((t - a.t) / span) : 1;
+  const u = b.k === 'g' ? gease(u0) : b.k === 'i' ? Math.pow(u0, 2.4) : b.k === 'p' ? eo(u0) : eio(u0);
+  let x = lerp(a.x, b.x, u), y = lerp(a.y, b.y, u);
+  if (b.k === 'f') { const p = b.fn(t), w = sstep(u0 / 0.25) * (1 - sstep((u0 - 0.8) / 0.2)); x = lerp(x, p[0], w); y = lerp(y, p[1], w); }
+  return { x, y, z: Math.exp(lerp(Math.log(a.z), Math.log(b.z), u)), r: lerp(a.r, b.r, u) * Math.PI / 180 };
+}
+function toScreen(c, x, y) { const dx = (x - c.x) * c.z, dy = (y - c.y) * c.z, cs = Math.cos(c.r), sn = Math.sin(c.r); return [W / 2 + dx * cs - dy * sn, H / 2 + dx * sn + dy * cs]; }
+function toWorld(c, X, Y) { const dx = X - W / 2, dy = Y - H / 2, cs = Math.cos(-c.r), sn = Math.sin(-c.r); return [c.x + (dx * cs - dy * sn) / c.z, c.y + (dx * sn + dy * cs) / c.z]; }
+
+// ---------- stylus: on the mark being made; lifts between marks; leaves the frame in long pauses ----------
+let NIBS = [];
+const OFF = [W + 160, H + 260];
+function stylusAt(t) {
+  const c = cam(t); let act = null;
+  for (const e of NIBS) if (t >= e.t0 && t < e.t0 + e.d) act = e;
+  if (act) { const p = act.nib((t - act.t0) / act.d); return { P: toScreen(c, p[0], p[1]), lift: 0 }; }
+  let prev = null, next = null;
+  for (const e of NIBS) { if (e.t0 + e.d <= t && (!prev || e.t0 + e.d >= prev.t0 + prev.d)) prev = e; if (e.t0 > t && (!next || e.t0 < next.t0)) next = e; }
+  const ta = prev ? prev.t0 + prev.d : -9, tb = next ? next.t0 : 1e9, gap = tb - ta;
+  const pa = prev ? toScreen(c, ...prev.nib(1)) : OFF, pb = next ? toScreen(c, ...next.nib(0)) : OFF;
+  if (gap > 1.1 || !prev || !next) {   // away from the glass
+    if (prev && t - ta < 0.45) { const u = eio((t - ta) / 0.45); return { P: [lerp(pa[0], OFF[0], u), lerp(pa[1], OFF[1], u)], lift: Math.min(1, u * 2) }; }
+    if (next && tb - t < 0.45) { const u = eio(1 - (tb - t) / 0.45); return { P: [lerp(OFF[0], pb[0], u), lerp(OFF[1], pb[1], u)], lift: Math.min(1, (1 - u) * 2) }; }
+    return null;
+  }
+  const u = (t - ta) / gap;
+  return { P: [lerp(pa[0], pb[0], eio(u)), lerp(pa[1], pb[1], eio(u))], lift: Math.sin(Math.PI * u) * clamp(gap / 0.3, 0.25, 1) };
+}
+function drawStylus(t) {
+  const n = stylusAt(t); if (!n) return;
+  const [X, Y] = n.P, n2 = stylusAt(t + 1 / 48), lean = n2 ? clamp((n2.P[0] - X) * 0.004, -0.06, 0.06) : 0;
+  const ang = 0.98 + lean, d = [Math.cos(ang), Math.sin(ang)], nn = [-d[1], d[0]], h0 = 4 + n.lift * 26;
+  const P = (s, o) => [X + d[0] * s + nn[0] * o, Y + d[1] * s + nn[1] * o];
+  const body = (k = 0) => { const L = 600, rw = 12.5, sh = s => [k * (h0 + s * 0.05) * 0.9, k * (h0 + s * 0.05) * 0.35];
+    return [[0, 0], [12, -2.6], [46, -rw], [L, -rw], [L + 8, -rw * 0.6], [L + 8, rw * 0.6], [L, rw], [46, rw], [12, 2.6]].map(([s, o]) => { const q = P(s, o), e = sh(s); return [q[0] + e[0], q[1] + e[1]]; }); };
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(120,98,76,0.16)'; ctx.beginPath(); polyPath(ctx, body(1)); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#fbf8f2'; ctx.beginPath(); polyPath(ctx, body(0)); ctx.fill();
+  ctx.fillStyle = '#ebe5da'; ctx.beginPath(); polyPath(ctx, [P(46, 4), P(600, 4), P(600, 12.5), P(46, 12.5)]); ctx.fill();
+  ctx.fillStyle = '#ddd6cb'; ctx.beginPath(); polyPath(ctx, [P(12, -2.6), P(46, -12.5), P(46, 12.5), P(12, 2.6)]); ctx.fill();
+  ctx.fillStyle = '#4a3f37'; ctx.beginPath(); polyPath(ctx, [P(0, 0), P(12, -2.6), P(12, 2.6)]); ctx.fill();
+  ctx.strokeStyle = '#c9bdab'; ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; ctx.beginPath(); polyPath(ctx, body(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(...P(46, -12.5)); ctx.lineTo(...P(46, 12.5)); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- subtitles: a paper chip, Chinese over English, wiped in like a colour block ----------
+
+function wrapTxt(s, maxw) { const out = []; let cur = ''; for (const w of s.split(' ')) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxw && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; }
+function drawSubs(t) {
+  if (!VOC) return;
+  const q = VOC.cues.find(c => t >= c.t0 && t < c.t1); if (!q) return;
+  const fin = clamp((t - q.t0) / 0.2), fout = clamp((q.t1 - t) / 0.18);
+  ctx.save();
+  ctx.font = '58px CM'; const rows = wrapTxt(q.text, W - 260), we = Math.max(...rows.map(r => ctx.measureText(r).width));
+  const w = we + 64, h = 30 + rows.length * 66, x = 64, y = H - 120 - h;
+  ctx.globalAlpha = fout;
+  ctx.beginPath(); ctx.rect(x - 20, y - 20, (w + 40) * eo(fin), h + 40); ctx.clip();
+  ctx.fillStyle = '#e4d6bd'; ctx.globalAlpha = fout * 0.8; ctx.beginPath(); ctx.roundRect(x + 10, y + 9, w, h, 12); ctx.fill();
+  ctx.fillStyle = '#fbf7ee'; ctx.globalAlpha = fout * 0.96; ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill();
+  ctx.globalAlpha = fout * clamp((t - q.t0 - 0.08) / 0.18); ctx.fillStyle = '#43362e'; ctx.textBaseline = 'alphabetic';
+  rows.forEach((r, k) => ctx.fillText(r, x + 32, y + 64 + k * 66));
+  ctx.restore();
+}
+
+// ---------- composite: paper × colour × pencil layers with the grain threshold ----------
+const IMGS = {};
+function composite(c) {
+  const cs = [[0, 0], [W, 0], [0, H], [W, H]].map(([X, Y]) => toWorld(c, X, Y));
+  const [a, b, cc, d] = bbox(cs);
+  const x0 = Math.max(0, Math.floor(PX(a)) - 2), y0 = Math.max(0, Math.floor(PY(b)) - 2), x1 = Math.min(BW, Math.ceil(PX(cc)) + 2), y1 = Math.min(BH, Math.ceil(PY(d)) + 2);
+  const w = x1 - x0, h = y1 - y0, key = w + 'x' + h;
+  const img = IMGS[key] || (IMGS[key] = new ImageData(w, h)), o = img.data;
+  const fd = TG.fx.getImageData(x0, y0, w, h).data, pp = hex(C.paper), Ls = ORDER.map(n => [TG.L[n], LAYERS[n].col, LAYERS[n].alpha]);
+  for (let y = 0; y < h; y++) {
+    const row = (y + y0) * BW + x0;
+    for (let x = 0; x < w; x++) {
+      const i = row + x, j = (y * w + x) * 4, g = GRAIN[i], g2 = GRAIN2[i];
+      const pk = (0.985 + 0.03 * g2) * (0.99 + 0.02 * g);
+      let r = pp[0] * pk, gg = pp[1] * pk, bb = pp[2] * (0.985 + 0.03 * g2) * (0.985 + 0.025 * g);
+      const fa = fd[j + 3] / 255;
+      if (fa) { const al = fa * (0.86 + 0.14 * (1 - g * 0.8)); r *= 1 - al + al * fd[j] / 255; gg *= 1 - al + al * fd[j + 1] / 255; bb *= 1 - al + al * fd[j + 2] / 255; }
+      for (let q = 0; q < 3; q++) { const v = Ls[q][0][i]; if (!v) continue;
+        const al = clamp((v * 0.9 - g * 0.85 + 0.32) * 2.1) * Ls[q][2]; if (al <= 0) continue; const col = Ls[q][1];
+        r *= 1 - al + al * col[0]; gg *= 1 - al + al * col[1]; bb *= 1 - al + al * col[2]; }
+      o[j] = r * 255; o[j + 1] = gg * 255; o[j + 2] = bb * 255; o[j + 3] = 255;
+    }
+  }
+  wx.putImageData(img, x0, y0);
+  return [x0, y0, w, h];
+}
+
+// ---------- cache of finished marks ----------
+function clearTarget(T) { for (const n of ORDER) T.L[n].fill(0); T.fx.clearRect(0, 0, BW, BH); }
+function renderMarks(t) {
+  let k = 0; while (k < EL.length && t >= EL[k].t0 + EL[k].d) k++;
+  if (cacheK > k) { clearTarget(CACHE); cacheK = 0; }
+  if (cacheK < k) { TG = CACHE; for (let i = cacheK; i < k; i++) EL[i].apply(1); cacheK = k; }
+  let partial = false; for (let i = k; i < EL.length; i++) if (t >= EL[i].t0) { partial = true; break; }
+  if (!partial) { TG = CACHE; return; }
+  for (const n of ORDER) WORK.L[n].set(CACHE.L[n]);
+  WORK.fx.clearRect(0, 0, BW, BH); WORK.fx.drawImage(CACHE.fc, 0, 0);
+  TG = WORK;
+  for (let i = k; i < EL.length; i++) { const e = EL[i]; if (t >= e.t0) e.apply(clamp((t - e.t0) / e.d)); }
+}
+
+// ---------- render ----------
+window.DUR = TO - FROM;
+function renderFull(t) {
+  const c = cam(t);
+  renderMarks(t);
+  const [x0, y0, w, h] = composite(c);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(1, 0, 0, 1, W / 2, H / 2); ctx.rotate(c.r); ctx.scale(c.z / S, c.z / S); ctx.translate(-(c.x - X0) * S, -(c.y - Y0) * S);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(WC, x0, y0, w, h, x0, y0, w, h);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const d of DYN) if (t >= d.t0 && t < d.t1) d.draw(t, c);
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 0.85);
+  g.addColorStop(0, 'rgba(120,100,80,0)'); g.addColorStop(1, 'rgba(120,100,80,0.10)');
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+  if (CLEAN) return;
+  drawStylus(t);
+  drawSubs(t);
+}
+window.render = t => renderFull(FROM + t);
+window.CAMAT = cam;
+
+// every on-canvas text with its screen box, for readcheck (subtitles are checked from the .srt)
+window.TEXTS = t => {
+  t += FROM; const c = cam(t), out = [];
+  EL.forEach((e, i) => { if (e.kind !== 'write' || t < e.t0) return; const [a, b, cc, d] = e.T.box;
+    const cs = [[a, b], [cc, b], [a, d], [cc, d]].map(([x, y]) => toScreen(c, x, y)), bb = bbox(cs);
+    out.push({ id: 'txt' + i, text: e.T.s, x0: bb[0], y0: bb[1], x1: bb[2], y1: bb[3] }); });
+  return out;
+};
+
+async function boot() {
+  GLY = await (await fetch('glyphs.json')).json();
+  await Promise.all([['CB', 'Agé'], ['CM', 'Agé']].map(([f, s]) => document.fonts.load(`40px ${f}`, s)));
+  buildGrain();
+  CACHE = mkTarget(); WORK = mkTarget(); TG = CACHE;
+  buildPage();
+  NIBS = EL.filter(e => e.nib);
+  const ev = [];
+  for (const e of EL) { if (e.kind === 'occ' || e.kind === 'none') continue; const tm = e.t0 + e.d / 2, c = cam(tm), p = e.nib ? e.nib(0.5) : e.wx;
+    ev.push({ t: e.t0, type: e.kind, d: e.d, pan: clamp(toScreen(c, p[0], p[1])[0] / W * 2 - 1, -1, 1) }); }
+  NIBS.forEach((e, i) => { const prev = NIBS.slice(0, i).reduce((m, q) => Math.max(m, q.t0 + q.d), -1); if (e.t0 - prev > 0.1) { const c = cam(e.t0), p = e.nib(0); ev.push({ t: e.t0, type: 'tap', d: 0, pan: clamp(toScreen(c, p[0], p[1])[0] / W * 2 - 1, -1, 1) }); } });
+  ev.push(...SFX, { t: CUE.done, type: 'done', d: 0, pan: 0 });
+  window.EV = ev.filter(e => e.t >= FROM && e.t < TO).map(e => ({ ...e, t: +(e.t - FROM).toFixed(4), d: +e.d.toFixed(4), pan: +e.pan.toFixed(3) }));
+  window.CUE = CUE;
+  window.READY = true;
+}
+boot();
+</script>
+</body></html>

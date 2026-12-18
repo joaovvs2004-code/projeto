@@ -1,0 +1,72 @@
+{
+ "dur": 52.0,
+ "capEnd": 51.0,
+ "scenes": [
+  [
+   0,
+   "hook"
+  ],
+  [
+   4,
+   "oque"
+  ],
+  [
+   15,
+   "beneficio"
+  ],
+  [
+   24,
+   "efeitos"
+  ],
+  [
+   38,
+   "alerta"
+  ],
+  [
+   45,
+   "cta"
+  ]
+ ],
+ "cues": [
+  [
+   0.2,
+   "Você já ouviu falar desse nome?"
+  ],
+  [
+   4.2,
+   "Ela é usada na *disfunção erétil,* aumentando o *fluxo de sangue* quando há estímulo."
+  ],
+  [
+   10.0,
+   "O efeito pode durar até *36 horas.* Isso não quer dizer 36 horas de ereção!"
+  ],
+  [
+   15.0,
+   "Também alivia *sintomas urinários* do *aumento benigno da próstata.*"
+  ],
+  [
+   24.0,
+   "Efeitos comuns: *dor de cabeça, rubor, nariz entupido, indigestão* e *dores musculares.*"
+  ],
+  [
+   29.5,
+   "Com *nitratos,* remédios para o coração, pode causar *queda forte da pressão.*"
+  ],
+  [
+   38.0,
+   "Ereção acima de *4 horas* é *emergência médica.*"
+  ],
+  [
+   42.0,
+   "Não use sem *orientação médica.*"
+  ],
+  [
+   45.0,
+   "Você sabia disso? Qual assunto o Sr. SabeTudo deve investigar?"
+  ]
+ ],
+ "intro": {
+  "tema": "",
+  "kicker": ""
+ }
+}

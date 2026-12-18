@@ -1,0 +1,9 @@
+[
+ {"id":"m1","voice":"pf_dora","speed":0.78,"lang":"pt-br","text":"Lucas... filho... abre a porta. Sou eu."},
+ {"id":"l1","voice":"pm_alex","speed":0.95,"lang":"pt-br","text":"Mãe? Você está aqui em casa?"},
+ {"id":"m2","voice":"pf_dora","speed":0.88,"lang":"pt-br","text":"Lucas? São três da manhã! Estou em casa, filho. Por quê?"},
+ {"id":"m3","voice":"pf_dora","speed":0.72,"lang":"pt-br","text":"Não acredita nela, filho..."},
+ {"id":"m4","voice":"pf_dora","speed":0.74,"lang":"pt-br","text":"Lucas... está escuro aqui. Abre para mim..."},
+ {"id":"m5","voice":"pf_dora","speed":1.05,"lang":"pt-br","text":"Lucas! Não abra o armário! Eu acabei de receber uma ligação sua!"},
+ {"id":"x1","voice":"pf_dora","speed":0.7,"lang":"pt-br","text":"Finalmente encontrei você."}
+]

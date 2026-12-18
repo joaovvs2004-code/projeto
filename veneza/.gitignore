@@ -1,0 +1,5 @@
+node_modules
+out/
+public/clips/
+tools/r3d/*.log
+logs/

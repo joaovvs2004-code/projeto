@@ -1,0 +1,96 @@
+{
+ "dur": 63.6,
+ "capEnd": 60.15,
+ "scenes": [
+  [
+   0,
+   "hook"
+  ],
+  [
+   9.95,
+   "cerebro"
+  ],
+  [
+   20.6,
+   "memoria"
+  ],
+  [
+   34.85,
+   "caderno"
+  ],
+  [
+   46.35,
+   "final"
+  ],
+  [
+   60.4,
+   "end"
+  ]
+ ],
+ "cues": [
+  [
+   0.3,
+   "Por que você *esquece seus sonhos* poucos minutos depois de acordar?"
+  ],
+  [
+   3.8,
+   "Você acabou de viver uma *história inteira* enquanto dormia..."
+  ],
+  [
+   7.0,
+   "mas, quando abre os olhos, parece que *tudo desaparece!*"
+  ],
+  [
+   10.25,
+   "Isso acontece porque, enquanto você sonha, seu *cérebro* está trabalhando de uma maneira diferente."
+  ],
+  [
+   15.3,
+   "Durante o *sono REM,* por exemplo, áreas relacionadas às *emoções* e *imagens* podem ficar bastante ativas."
+  ],
+  [
+   20.9,
+   "Mas existe um detalhe importante: durante o sono, processos envolvidos na *formação* e *consolidação de memórias* funcionam de forma diferente."
+  ],
+  [
+   28.05,
+   "Por isso, muitos sonhos não são armazenados como *lembranças duradouras.*"
+  ],
+  [
+   31.8,
+   "Quando você acorda, pode perder rapidamente os *detalhes.*"
+  ],
+  [
+   35.15,
+   "Quer *lembrar melhor* dos seus sonhos?"
+  ],
+  [
+   37.15,
+   "Experimente ficar alguns segundos *quieto* ao acordar e *anotar* imediatamente tudo o que conseguir lembrar."
+  ],
+  [
+   42.55,
+   "Até *pequenos detalhes* podem ajudar a recuperar o restante da lembrança!"
+  ],
+  [
+   46.65,
+   "Ou seja, você não necessariamente *deixa de sonhar.*"
+  ],
+  [
+   49.35,
+   "Muitas vezes, simplesmente não consegue *guardar a lembrança!*"
+  ],
+  [
+   52.55,
+   "E aí, o que você achou? Você costuma *lembrar dos seus sonhos* ou esquece tudo quando acorda?"
+  ],
+  [
+   57.3,
+   "Comente aí embaixo qual o *próximo tema* do próximo vídeo!"
+  ]
+ ],
+ "intro": {
+  "tema": "",
+  "kicker": ""
+ }
+}

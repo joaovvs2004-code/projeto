@@ -1,0 +1,36 @@
+
+# Saídas geradas do HyperFrames (vídeos renderizados e caches)
+videos/thrdxi-anuncio-vertical/renders/
+videos/thrdxi-anuncio-vertical/.hyperframes/
+nao-abra-a-porta/out/
+nao-abra-a-porta/stills/
+nao-abra-a-porta/*.mp4
+energetico/out/
+energetico/stills/
+energetico/sheet*.jpg
+energetico-remotion/node_modules/
+energetico-remotion/out/
+energetico-remotion/public/mix.wav
+energetico-remotion/public/narracao.wav
+energetico-remotion/*.mp4
+
+# Tadalafila: dependências e saídas renderizadas
+tadalafila-remotion/node_modules
+tadalafila-remotion/out/
+sonhos-remotion/node_modules
+sonhos-remotion/out/
+raio-remotion/node_modules
+raio-remotion/out/
+raio-remotion/public/narracao.wav
+__pycache__/
+
+# Oceano: dependências (link) e saídas renderizadas
+oceano-remotion/node_modules
+oceano-remotion/out/
+
+# Internet 24 h: dependências (link), clipes 3D renderizados (refeitos por tools/r3d/fila.sh) e saídas
+internet-remotion/node_modules
+internet-remotion/out/
+internet-remotion/public/clips/
+internet-remotion/tools/r3d/logs/
+internet-remotion/tools/r3d/logs_*.txt
