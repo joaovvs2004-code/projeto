@@ -26,6 +26,18 @@ export const portfolio = [
   { titulo: "Site com IA", texto: "Exemplo: página de vendas feita do zero, pronta para receber pagamentos." },
 ];
 
+// Promoção de fim de ano. LINK_PROMO é placeholder: troque pelo link de checkout da Kiwify.
+export const LINK_PROMO = "mailto:thrdxi0@gmail.com?subject=Quero%20a%20promo%C3%A7%C3%A3o%20de%20fim%20de%20ano";
+export const promocao = {
+  titulo: "Curso de IA na prática",
+  texto: "Aulas com passo a passo, mapas mentais e fluxos para Claude, ChatGPT, Figma e Seedance 2.5. Tudo dividido e pronto para aplicar.",
+  de: "R$ 82",
+  por: "R$ 19,90",
+  cta: "Quero a promoção",
+  link: LINK_PROMO,
+  rota: "#/aulas",
+};
+
 export const passos = [
   { n: "01", titulo: "Escolha o curso", texto: "Veja os cursos abaixo e clique em comprar no que faz sentido para você." },
   { n: "02", titulo: "Pague do seu jeito", texto: "Pagamento seguro pela Kiwify: cartão, Pix, boleto ou Apple Pay." },

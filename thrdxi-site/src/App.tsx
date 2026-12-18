@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { CoreAnchor, CoreBackdrop, MotionToggle } from "./three/CoreStage";
-import { LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio, assinatura, passos } from "./content";
+import { LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio, assinatura, passos, promocao } from "./content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -63,6 +63,7 @@ export default function App() {
         <nav>
           <a href="#produtos">Produtos</a>
           <a href="#cursos">Cursos</a>
+          <a href="#promocao">Promoção</a>
           <a href="#portfolio">Portfólio</a>
         </nav>
         <a className="cta mini" href={LINK_MEMBROS}>Área de membros <Seta /></a>
@@ -172,6 +173,26 @@ export default function App() {
           <div className="assina-preco">
             <p className="preco grande">{anual ? assinatura.anual : assinatura.mensal}</p>
             <a className="cta" href={anual ? assinatura.linkAnual : assinatura.linkMensal}>Assinar agora <Seta /></a>
+          </div>
+        </article>
+      </section>
+
+      <section id="promocao" className="bloco">
+        <div className="titulo revela">
+          <p className="rotulo">Promoção de fim de ano</p>
+          <h2>Um curso, <em>quase de graça</em>.</h2>
+        </div>
+        <article className="promo revela">
+          <div>
+            <p className="rotulo">Oferta por tempo limitado</p>
+            <h3>{promocao.titulo}</h3>
+            <p>{promocao.texto}</p>
+            <a className="cta vazado" href={promocao.rota}>Ver as aulas <Seta /></a>
+          </div>
+          <div className="promo-preco">
+            <p className="de">De <s>{promocao.de}</s></p>
+            <p className="por"><span>por</span> {promocao.por}</p>
+            <a className="cta" href={promocao.link}>{promocao.cta} <Seta /></a>
           </div>
         </article>
       </section>
