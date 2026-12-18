@@ -25,3 +25,9 @@ export const portfolio = [
   { titulo: "Conteúdo com IA", texto: "Exemplo: roteiros e artes produzidos em lote, mantendo o tom da marca." },
   { titulo: "Site com IA", texto: "Exemplo: página de vendas feita do zero, pronta para receber pagamentos." },
 ];
+
+export const passos = [
+  { n: "01", titulo: "Escolha o curso", texto: "Veja os cursos abaixo e clique em comprar no que faz sentido para você." },
+  { n: "02", titulo: "Pague do seu jeito", texto: "Pagamento seguro pela Kiwify: cartão, Pix, boleto ou Apple Pay." },
+  { n: "03", titulo: "Entre e estude", texto: "O acesso chega por e-mail. Aulas e e-book ficam na área de membros." },
+];

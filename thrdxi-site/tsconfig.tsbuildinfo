@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/content.ts","./src/main.tsx","./vite.config.ts"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/content.ts","./src/main.tsx","./src/three/CoreScene.tsx","./src/three/CoreStage.tsx","./src/three/core-store.ts","./vite.config.ts"],"version":"5.9.3"}
