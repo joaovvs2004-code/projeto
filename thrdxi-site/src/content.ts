@@ -1,7 +1,7 @@
 // Textos e links do site. Troque aqui; a página se atualiza sozinha.
 // LINK_* são placeholders: troque pelo link real de compra e da área de membros.
 export const LINK_COMPRA = "#";
-export const LINK_MEMBROS = "#";
+export const LINK_MEMBROS = "mailto:contato@thrdxi.com?subject=Acesso%20%C3%A0%20%C3%A1rea%20de%20membros";
 export const LINK_CONTATO = "mailto:contato@thrdxi.com";
 
 export const produtos = [
@@ -20,7 +20,9 @@ export const cursos = [
 ];
 
 export const portfolio = [
-  { titulo: "Projeto 1", texto: "Descreva aqui o projeto, o problema e o resultado." },
-  { titulo: "Projeto 2", texto: "Descreva aqui o projeto, o problema e o resultado." },
-  { titulo: "Projeto 3", texto: "Descreva aqui o projeto, o problema e o resultado." },
+  { titulo: "Castelo medieval", texto: "Vídeo 3D narrado, com personagem fixo e construção passo a passo." },
+  { titulo: "Veneza", texto: "Vídeo 3D narrado, com cenas de cidade e iluminação de fim de tarde." },
+  { titulo: "Palmeiras em pixel", texto: "Vídeo em pixel art sobre o clube, com narração e trilha." },
+  { titulo: "CR7 em pixel", texto: "Vídeo em pixel art com a história do jogador, com narração." },
+  { titulo: "Oceano", texto: "Vídeo narrado sobre o fundo do mar, com animação 3D." },
 ];
