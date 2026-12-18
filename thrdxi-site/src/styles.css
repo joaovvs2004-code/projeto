@@ -9,6 +9,10 @@
   --disp: "Bricolage Grotesque", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
+  /* profundidade: luz de cima + sombra em camadas (acabamento de estúdio) */
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --lift: 0 24px 60px -30px rgba(0, 0, 0, 0.95), 0 2px 10px -4px rgba(0, 0, 0, 0.6);
+  --lift-hi: 0 34px 80px -34px rgba(0, 0, 0, 1), 0 0 0 1px rgba(215, 255, 60, 0.12);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
@@ -153,3 +157,68 @@ footer { margin-top: 6rem; padding: 0 1.5rem 2rem; text-align: center; overflow:
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* ======== acabamento de estúdio: profundidade, textura, superfícies ======== */
+
+/* grão de filme — tira o aspecto "chapado" de render de IA */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* vinheta/brilho de ambiente — dá volume ao fundo preto */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 80% at 50% -10%, rgba(215, 255, 60, 0.05), transparent 44%),
+    radial-gradient(120% 120% at 50% 118%, rgba(0, 0, 0, 0.55), transparent 58%);
+}
+
+/* superfícies com borda superior iluminada + sombra em camadas */
+.fatos li.vidro,
+.bento li,
+.caixa,
+.curso.vidro,
+.portf article.vidro,
+.assina,
+.pilula {
+  box-shadow: var(--edge), var(--lift);
+}
+.fatos li.creme,
+.bento-0,
+.curso.creme {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), var(--lift);
+}
+
+/* hover com elevação real, não só translate */
+.bento li:hover { box-shadow: var(--edge), var(--lift-hi); }
+.curso:hover,
+.portf article:hover { transform: translateY(-4px); box-shadow: var(--edge), var(--lift-hi); }
+.curso, .portf article { transition: transform 0.3s, box-shadow 0.3s; }
+
+/* números dos fatos com tratamento metálico escovado (refs: cromo/aço) */
+.fatos .vidro b {
+  background: linear-gradient(180deg, #ffffff 8%, #d7d4c8 48%, #9a988f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* CTA principal: menos "botão de template", mais peça sólida */
+.cta { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 10px 24px -12px rgba(215, 255, 60, 0.5); }
+
+/* faixa rolante com leve degradê nas bordas (não corta seco) */
+.faixa { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+
+/* assinatura em destaque: aro de luz mais presente */
+.assina { box-shadow: var(--edge), 0 30px 70px -30px rgba(215, 255, 60, 0.18), 0 24px 60px -30px rgba(0, 0, 0, 0.95); }
