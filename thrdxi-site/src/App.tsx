@@ -6,6 +6,17 @@ import { LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio, assinatura } f
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+async function pagarMP(produtoId: string) {
+  const r = await fetch("/api/mp-preference", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ produtoId }),
+  });
+  if (!r.ok) return alert("Pagamento indisponível agora. Tente de novo em instantes.");
+  const { url } = (await r.json()) as { url: string };
+  window.location.href = url;
+}
+
 export default function App() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -100,6 +111,7 @@ export default function App() {
               <p>{c.texto}</p>
               <p className="preco">{c.preco}</p>
               <a className="botao" href={c.link}>Comprar</a>
+              <button className="botao secundario" type="button" onClick={() => pagarMP(c.id)}>Pagar com Mercado Pago</button>
             </article>
           ))}
         </div>
