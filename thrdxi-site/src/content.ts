@@ -11,10 +11,12 @@ export const produtos = [
   { titulo: "Mais com IA", texto: "Projetos sob medida para o seu negócio usar IA no dia a dia." },
 ];
 
+export const assinatura = { titulo: "THRDXI Acesso Total", texto: "Todos os cursos e as próximas turmas.", mensal: "R$ 79,90/mês", anual: "R$ 597/ano", linkMensal: "https://pay.kiwify.com.br/X3GF2S2", linkAnual: "https://pay.kiwify.com.br/vbITlqH" };
+
 export const cursos = [
-  { titulo: "Curso Básico de IA", texto: "Use IA com segurança para trabalho e estudo, do zero.", preco: "Em breve" },
-  { titulo: "Automação sem código", texto: "Monte automações que economizam horas da sua semana.", preco: "Em breve" },
-  { titulo: "Conteúdo com IA", texto: "Produza vídeos e textos em escala, sem perder a sua voz.", preco: "Em breve" },
+  { titulo: "Curso Básico de IA", texto: "Use IA com segurança para trabalho e estudo, do zero.", preco: "R$ 197", link: "https://pay.kiwify.com.br/RIIAdRk" },
+  { titulo: "Automação sem código", texto: "Monte automações que economizam horas da sua semana.", preco: "R$ 297", link: "https://pay.kiwify.com.br/iP8KiNj" },
+  { titulo: "Conteúdo com IA", texto: "Produza vídeos e textos em escala, sem perder a sua voz.", preco: "R$ 297", link: "https://pay.kiwify.com.br/PV38L5i" },
 ];
 
 export const portfolio = [

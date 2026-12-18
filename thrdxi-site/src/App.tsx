@@ -2,7 +2,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { LINK_COMPRA, LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio } from "./content";
+import { LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio, assinatura } from "./content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -87,13 +87,19 @@ export default function App() {
           <p className="numero">02</p>
           <h2>Cursos</h2>
         </header>
+        <article className="cartao revela assinatura">
+          <h3>{assinatura.titulo}</h3>
+          <p>{assinatura.texto}</p>
+          <p className="preco">{assinatura.mensal} ou {assinatura.anual}</p>
+          <a className="botao" href={assinatura.linkAnual}>Assinar</a>
+        </article>
         <div className="grade">
           {cursos.map((c) => (
             <article className="cartao revela" key={c.titulo}>
               <h3>{c.titulo}</h3>
               <p>{c.texto}</p>
               <p className="preco">{c.preco}</p>
-              <a className="botao" href={LINK_COMPRA}>Comprar</a>
+              <a className="botao" href={c.link}>Comprar</a>
             </article>
           ))}
         </div>
