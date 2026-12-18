@@ -19,10 +19,9 @@ export const cursos = [
   { id: "conteudo-com-ia", titulo: "Conteúdo com IA", texto: "Produza vídeos e textos em escala, sem perder a sua voz.", preco: "R$ 297", link: "https://pay.kiwify.com.br/PV38L5i" },
 ];
 
+// Exemplos: troque pelos seus casos reais (cliente, problema, resultado).
 export const portfolio = [
-  { titulo: "Castelo medieval", texto: "Vídeo 3D narrado, com personagem fixo e construção passo a passo." },
-  { titulo: "Veneza", texto: "Vídeo 3D narrado, com cenas de cidade e iluminação de fim de tarde." },
-  { titulo: "Palmeiras em pixel", texto: "Vídeo em pixel art sobre o clube, com narração e trilha." },
-  { titulo: "CR7 em pixel", texto: "Vídeo em pixel art com a história do jogador, com narração." },
-  { titulo: "Oceano", texto: "Vídeo narrado sobre o fundo do mar, com animação 3D." },
+  { titulo: "Automação de atendimento", texto: "Exemplo: respostas automáticas para perguntas repetidas de clientes, 24 horas por dia." },
+  { titulo: "Conteúdo com IA", texto: "Exemplo: roteiros e artes produzidos em lote, mantendo o tom da marca." },
+  { titulo: "Site com IA", texto: "Exemplo: página de vendas feita do zero, pronta para receber pagamentos." },
 ];
