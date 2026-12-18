@@ -127,6 +127,11 @@ h3 { font-size: 1.5rem; letter-spacing: -0.03em; font-weight: 600; line-height: 
 /* final + rodapé */
 .final { text-align: center; max-width: 900px; margin: 0 auto; padding: 9rem 1.5rem 0; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; }
 footer { margin-top: 6rem; padding: 0 1.5rem 2rem; text-align: center; overflow: hidden; }
+.rodape-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 2rem 0; border-top: 1px solid var(--line); text-align: left; }
+.rodape-marca { font-family: var(--display, inherit); font-weight: 700; letter-spacing: -0.02em; font-size: 1.2rem; margin: 0; }
+.rodape-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.rodape-links a { color: var(--mut); text-decoration: none; font-size: 0.95rem; }
+.rodape-links a:hover, .rodape-links a:focus-visible { color: var(--acc); }
 .gigante { font-size: clamp(5rem, 24vw, 22rem); line-height: 0.8; font-weight: 800; letter-spacing: -0.06em; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; }
 .mini-txt { color: var(--mut); font-size: 0.85rem; margin-top: 1rem; }
 .mini-txt a:hover { color: var(--acc); }

@@ -191,7 +191,17 @@ export default function App() {
         <a className="cta" href={LINK_MEMBROS}>Acessar área de membros <Seta /></a>
       </section>
 
-      <footer>
+      <footer className="rodape">
+        <div className="rodape-topo">
+          <p className="rodape-marca">THRDXI</p>
+          <nav className="rodape-links" aria-label="Rodapé">
+            <a href="#cursos">Cursos</a>
+            <a href="#produtos">Produtos</a>
+            <a href="#portfolio">Portfólio</a>
+            <a href={LINK_MEMBROS}>Área de membros</a>
+            <a href={LINK_CONTATO}>Contato</a>
+          </nav>
+        </div>
         <p className="gigante" aria-hidden="true">THRDXI</p>
         <p className="mini-txt">© THRDXI · <a href={LINK_CONTATO}>thrdxi0@gmail.com</a></p>
       </footer>
