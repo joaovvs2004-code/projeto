@@ -35,6 +35,14 @@ export default function App() {
             scrollTrigger: { trigger: el, start: "top 88%" },
           });
         });
+        // mask-reveal: títulos de seção se revelam de baixo para cima, como o hero
+        gsap.utils.toArray<HTMLElement>(".titulo h2").forEach((h) => {
+          gsap.fromTo(
+            h,
+            { clipPath: "inset(0 0 100% 0)" },
+            { clipPath: "inset(0 0 0% 0)", duration: 1, ease: "power4.out", scrollTrigger: { trigger: h, start: "top 88%" } }
+          );
+        });
         gsap.from(".fio-fill", {
           scaleY: 0,
           transformOrigin: "top",
