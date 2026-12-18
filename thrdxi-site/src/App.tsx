@@ -1,8 +1,38 @@
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { LINK_COMPRA, LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio } from "./content";
 
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 export default function App() {
+  const root = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".linha", { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.12, delay: 0.1 });
+        gsap.from(".entrada", { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.6 });
+        gsap.utils.toArray<HTMLElement>(".revela").forEach((el) => {
+          gsap.from(el, {
+            opacity: 0,
+            y: 40,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none none" },
+          });
+        });
+        gsap.to(".faixa-track", { xPercent: -50, duration: 30, ease: "none", repeat: -1 });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
   return (
-    <>
+    <div ref={root}>
       <header className="topo">
         <strong className="marca">THRDXI</strong>
         <nav>
@@ -14,34 +44,52 @@ export default function App() {
       </header>
 
       <section className="hero">
-        <p className="etiqueta">IA para quem cria, automatiza e constrói</p>
-        <h1>Transforme IA em resultado no seu trabalho.</h1>
-        <p className="sub">
-          Cursos, produtos e projetos da THRDXI em automação, criação de conteúdo e desenvolvimento.
+        <p className="etiqueta entrada">Cursos · Produtos · Projetos com IA</p>
+        <h1>
+          <span className="linha-wrap"><span className="linha">Use IA para</span></span>
+          <span className="linha-wrap"><span className="linha">trabalhar <em>melhor.</em></span></span>
+        </h1>
+        <p className="sub entrada">
+          A THRDXI ensina e constrói automação, criação de conteúdo e desenvolvimento com inteligência artificial, sem enrolação.
         </p>
-        <div className="botoes">
+        <div className="botoes entrada">
           <a className="botao" href="#cursos">Ver cursos</a>
           <a className="botao secundario" href="#produtos">Ver produtos</a>
         </div>
       </section>
 
-      <section id="produtos" className="bloco">
-        <h2>Produtos</h2>
-        <div className="grade">
-          {produtos.map((p) => (
-            <article className="cartao" key={p.titulo}>
-              <h3>{p.titulo}</h3>
-              <p>{p.texto}</p>
-            </article>
+      <div className="faixa" aria-hidden="true">
+        <div className="faixa-track">
+          {[...produtos, ...produtos].map((p, i) => (
+            <span key={i}>{p.titulo} <b>/</b> </span>
           ))}
         </div>
+      </div>
+
+      <section id="produtos" className="bloco">
+        <header className="cabeca revela">
+          <p className="numero">01</p>
+          <h2>Produtos</h2>
+        </header>
+        <ul className="lista">
+          {produtos.map((p, i) => (
+            <li className="item revela" key={p.titulo}>
+              <span className="idx">0{i + 1}</span>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="cursos" className="bloco fundo">
-        <h2>Cursos</h2>
+        <header className="cabeca revela">
+          <p className="numero">02</p>
+          <h2>Cursos</h2>
+        </header>
         <div className="grade">
           {cursos.map((c) => (
-            <article className="cartao" key={c.titulo}>
+            <article className="cartao revela" key={c.titulo}>
               <h3>{c.titulo}</h3>
               <p>{c.texto}</p>
               <p className="preco">{c.preco}</p>
@@ -52,10 +100,13 @@ export default function App() {
       </section>
 
       <section id="portfolio" className="bloco">
-        <h2>Portfólio</h2>
+        <header className="cabeca revela">
+          <p className="numero">03</p>
+          <h2>Portfólio</h2>
+        </header>
         <div className="grade">
           {portfolio.map((p) => (
-            <article className="cartao" key={p.titulo}>
+            <article className="cartao revela" key={p.titulo}>
               <h3>{p.titulo}</h3>
               <p>{p.texto}</p>
             </article>
@@ -63,7 +114,7 @@ export default function App() {
         </div>
       </section>
 
-      <section className="bloco fundo acesso">
+      <section className="bloco fundo acesso revela">
         <h2>Já é aluno?</h2>
         <p>Entre na área de membros para acessar seus cursos.</p>
         <a className="botao" href={LINK_MEMBROS}>Acessar área de membros</a>
@@ -72,6 +123,6 @@ export default function App() {
       <footer>
         <p>THRDXI · <a href={LINK_CONTATO}>contato@thrdxi.com</a></p>
       </footer>
-    </>
+    </div>
   );
 }
