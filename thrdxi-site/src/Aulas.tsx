@@ -1,5 +1,5 @@
 import { modulos, type Aula } from "./aulas";
-import { LINK_CONTATO, promocao } from "./content";
+import { LINK_CONTATO, cursoPratica } from "./content";
 
 function MapaMental({ mapa }: { mapa: Aula["mapa"] }) {
   return (
@@ -37,15 +37,15 @@ export default function Aulas() {
       </header>
 
       <section className="aulas-intro">
-        <p className="rotulo">Promoção de fim de ano</p>
+        <p className="rotulo">Curso online</p>
         <h1>Curso de IA <em>na prática</em>.</h1>
         <p className="sub">
           {total} aulas divididas em {modulos.length} módulos. Cada aula tem objetivo, passo a passo, fluxo, mapa mental e uma dica para aplicar no mesmo dia.
         </p>
         <p className="preco-promo">
-          <s>{promocao.de}</s> <b>{promocao.por}</b>
+          <s>{cursoPratica.de}</s> <b>{cursoPratica.por}</b>
         </p>
-        <a className="cta" href={promocao.link}>{promocao.cta}</a>
+        <a className="cta" href={cursoPratica.link}>{cursoPratica.cta}</a>
       </section>
 
       <nav className="aulas-indice" aria-label="Módulos">
@@ -94,7 +94,7 @@ export default function Aulas() {
       <section className="aulas-fim">
         <p className="rotulo">Pronto para começar?</p>
         <h2>Compre na <em>promoção</em>.</h2>
-        <a className="cta" href={promocao.link}>{promocao.cta}</a>
+        <a className="cta" href={cursoPratica.link}>{cursoPratica.cta}</a>
       </section>
     </main>
   );

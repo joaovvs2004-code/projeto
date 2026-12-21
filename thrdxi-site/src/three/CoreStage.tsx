@@ -10,7 +10,7 @@ function useWebGL() {
   return ok;
 }
 
-/** Canvas fixo atrás do conteúdo: o núcleo viaja entre as âncoras das seções. */
+/** Canvas fixo atrás do conteúdo: os modelos 3D seguem as âncoras das seções. */
 export function CoreBackdrop() {
   const ok = useWebGL();
   useEffect(() => {
@@ -25,15 +25,17 @@ export function CoreBackdrop() {
     <div aria-hidden="true" className="core-backdrop">
       {ok && (
         <Suspense fallback={null}>
-          <CoreScene onReady={() => undefined} />
+          <CoreScene />
         </Suspense>
       )}
     </div>
   );
 }
 
-/** Área onde o núcleo se posiciona; arrastar gira o objeto. */
-export function CoreAnchor({ className = "", interactive = true }: { className?: string; interactive?: boolean }) {
+type NomeModelo = "engrenagens" | "presente" | "livros";
+
+/** Área onde um modelo se posiciona; arrastar gira a engrenagem. */
+export function CoreAnchor({ className = "", interactive = true, modelo = "engrenagens" }: { className?: string; interactive?: boolean; modelo?: NomeModelo }) {
   const ok = useWebGL();
   const last = useRef<{ x: number; y: number; t: number } | null>(null);
 
@@ -60,12 +62,12 @@ export function CoreAnchor({ className = "", interactive = true }: { className?:
 
   return (
     <div
-      data-core-anchor=""
+      data-core-anchor={modelo}
       {...(interactive
         ? {
             onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up,
             onPointerEnter: () => { coreStore.hot = true; }, onPointerLeave: () => { coreStore.hot = false; },
-            role: "img", "aria-label": "Núcleo 3D da THRDXI. Arraste para girar.",
+            role: "img", "aria-label": "Engrenagens 3D da THRDXI. Arraste para girar.",
           }
         : { "aria-hidden": true })}
       className={`core-anchor ${interactive ? "core-live" : ""} ${className}`}

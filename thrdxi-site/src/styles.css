@@ -51,7 +51,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 .core-anchor { position: relative; }
 .core-live { cursor: grab; touch-action: pan-y; user-select: none; pointer-events: auto; }
 .core-live:active { cursor: grabbing; }
-.hero-core { position: absolute; z-index: 1; top: 14%; right: -2%; width: min(500px, 80vw); aspect-ratio: 1; }
+.hero-core { position: absolute; z-index: 1; top: 11%; right: 2%; width: min(450px, 80vw); aspect-ratio: 1; }
 .passos-core { width: min(300px, 70vw); aspect-ratio: 1; margin: 0 0 2rem auto; }
 .final-core { width: min(300px, 70vw); aspect-ratio: 1; }
 .core-fallback { position: absolute; inset: 14%; border-radius: 42% 58% 61% 39% / 47% 38% 62% 53%; background: radial-gradient(circle at 30% 25%, #fff 0, rgba(255, 255, 255, 0) 22%), radial-gradient(circle at 70% 75%, rgba(215, 255, 60, 0.9), rgba(215, 255, 60, 0) 45%), conic-gradient(from 210deg, #141418, #c9ccd4 18%, #2a2c33 34%, #f4f6fb 50%, #3a3d46 66%, #b9bcc6 82%, #141418); }
@@ -223,17 +223,27 @@ body::before {
 /* assinatura em destaque: aro de luz mais presente */
 .assina { box-shadow: var(--edge), 0 30px 70px -30px rgba(215, 255, 60, 0.18), 0 24px 60px -30px rgba(0, 0, 0, 0.95); }
 
-/* promoção de fim de ano */
-.promo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; padding: 2.4rem; border-radius: 28px; background: linear-gradient(160deg, #1a1d08, #0b0c05 70%); border: 1px solid rgba(215, 255, 60, 0.22); box-shadow: var(--lift-hi); }
-.promo h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.05; font-weight: 700; margin: 0.6rem 0 0.8rem; }
-.promo p { color: #d6d4cb; max-width: 52ch; }
-.promo .cta.vazado { margin-top: 1.2rem; }
-.promo-preco { text-align: right; }
-.promo-preco .de { color: var(--mut); font-family: var(--mono); font-size: 0.9rem; }
-.promo-preco .de s { text-decoration-color: rgba(255, 255, 255, 0.5); }
-.promo-preco .por { font-size: clamp(3.2rem, 7vw, 5rem); font-weight: 800; color: var(--acc); line-height: 1; letter-spacing: -0.03em; margin: 0.4rem 0 1.2rem; }
-.promo-preco .por span { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.2rem; color: var(--fg); margin-right: 0.2rem; letter-spacing: 0; }
-@media (max-width: 760px) { .promo { grid-template-columns: 1fr; padding: 1.6rem; } .promo-preco { text-align: left; } }
+/* promoção de Ano Novo: o presente 3D é desenhado no canvas do fundo, por isso o palco fica transparente */
+.anonovo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem 3rem; align-items: center; }
+.anonovo-palco { display: block; width: 100%; padding: 0; border: 0; border-radius: 28px; background: none; cursor: pointer; }
+.presente-core { width: 100%; aspect-ratio: 1; }
+.presente-core .core-fallback { inset: 28%; }
+.anonovo h2 { margin-bottom: 1.4rem; }
+.anonovo-curso { color: #c9c7bd; max-width: 34rem; }
+.anonovo-curso b { color: var(--fg); }
+.anonovo-preco { margin: 1.4rem 0; }
+.anonovo-preco .de { display: block; color: #b5b3aa; }
+.anonovo-preco .por { display: inline-block; transform-origin: left center; font-size: clamp(3.4rem, 8vw, 6rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--acc); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.contagem { margin-top: 2rem; }
+.contagem p { font-size: 0.9rem; color: #b5b3aa; }
+.contagem ul { display: flex; gap: 1.4rem; margin-top: 0.4rem; }
+.contagem li { display: flex; flex-direction: column; }
+.contagem b { font-size: 1.9rem; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.contagem span { font-size: 0.82rem; color: #b5b3aa; }
+.virada-feliz { margin-top: 2rem; font-size: 1.6rem; font-weight: 600; }
+.preco s { display: block; font-size: 1rem; font-weight: 400; letter-spacing: 0; opacity: 0.6; margin-bottom: 0.35rem; }
+.selo { margin-left: 0.7rem; padding: 0.3rem 0.65rem; border-radius: 999px; background: #0b0b0d; color: var(--acc); font-weight: 500; letter-spacing: 0.04em; text-transform: none; }
+@media (max-width: 860px) { .anonovo { grid-template-columns: 1fr; } .presente-core { width: min(100%, 480px); margin: 0 auto; } }
 
 /* página de aulas */
 .aulas { min-height: 100svh; max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }

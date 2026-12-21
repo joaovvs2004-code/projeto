@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import AnoNovo from "./AnoNovo";
 import { CoreAnchor, CoreBackdrop, MotionToggle } from "./three/CoreStage";
-import { LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio, assinatura, passos, promocao } from "./content";
+import { LINK_MEMBROS, LINK_CONTATO, produtos, cursos, portfolio, assinatura, passos } from "./content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -62,8 +63,8 @@ export default function App() {
         <a className="marca" href="#topo">THRDXI<i /></a>
         <nav>
           <a href="#produtos">Produtos</a>
+          <a href="#promocao">Ano Novo</a>
           <a href="#cursos">Cursos</a>
-          <a href="#promocao">Promoção</a>
           <a href="#portfolio">Portfólio</a>
         </nav>
         <a className="cta mini" href={LINK_MEMBROS}>Área de membros <Seta /></a>
@@ -141,6 +142,8 @@ export default function App() {
         </ol>
       </section>
 
+      <AnoNovo />
+
       <section id="cursos" className="bloco">
         <div className="titulo revela">
           <p className="rotulo">Cursos</p>
@@ -149,11 +152,11 @@ export default function App() {
         <div className="cursos">
           {cursos.map((c, i) => (
             <article className={`curso revela ${i === 0 ? "creme" : "vidro"}`} key={c.titulo}>
-              <p className="rotulo">Curso 0{i + 1}</p>
+              <p className="rotulo">Curso 0{i + 1}{c.de && <b className="selo">Ano Novo</b>}</p>
               <h3>{c.titulo}</h3>
               <p>{c.texto}</p>
               <div className="curso-base">
-                <p className="preco">{c.preco}</p>
+                <p className="preco">{c.de && <s>{c.de}</s>}{c.preco}</p>
                 <a className="cta" href={c.link}>Comprar <Seta /></a>
               </div>
             </article>
@@ -177,26 +180,6 @@ export default function App() {
         </article>
       </section>
 
-      <section id="promocao" className="bloco">
-        <div className="titulo revela">
-          <p className="rotulo">Promoção de fim de ano</p>
-          <h2>Um curso, <em>quase de graça</em>.</h2>
-        </div>
-        <article className="promo revela">
-          <div>
-            <p className="rotulo">Oferta por tempo limitado</p>
-            <h3>{promocao.titulo}</h3>
-            <p>{promocao.texto}</p>
-            <a className="cta vazado" href={promocao.rota}>Ver as aulas <Seta /></a>
-          </div>
-          <div className="promo-preco">
-            <p className="de">De <s>{promocao.de}</s></p>
-            <p className="por"><span>por</span> {promocao.por}</p>
-            <a className="cta" href={promocao.link}>{promocao.cta} <Seta /></a>
-          </div>
-        </article>
-      </section>
-
       <section id="portfolio" className="bloco">
         <div className="titulo revela">
           <p className="rotulo">Portfólio</p>
@@ -214,7 +197,7 @@ export default function App() {
       </section>
 
       <section className="final revela">
-        <CoreAnchor interactive={false} className="final-core" />
+        <CoreAnchor modelo="livros" interactive={false} className="final-core" />
         <p className="rotulo">Já é aluno?</p>
         <h2>Suas aulas esperam <em>por você</em>.</h2>
         <a className="cta" href={LINK_MEMBROS}>Acessar área de membros <Seta /></a>
