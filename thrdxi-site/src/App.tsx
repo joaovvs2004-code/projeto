@@ -212,6 +212,8 @@ export default function App() {
             <a href="#portfolio">Portfólio</a>
             <a href={LINK_MEMBROS}>Área de membros</a>
             <a href={LINK_CONTATO}>Contato</a>
+            <a href="#/privacidade">Privacidade</a>
+            <a href="#/termos">Termos de uso</a>
           </nav>
         </div>
         <p className="gigante" aria-hidden="true">THRDXI</p>

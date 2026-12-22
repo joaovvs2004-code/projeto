@@ -1,8 +1,13 @@
 // Textos e links do site. Troque aqui; a página se atualiza sozinha.
 // LINK_* são placeholders: troque pelo link real de compra e da área de membros.
 export const LINK_COMPRA = "#";
-export const LINK_MEMBROS = "mailto:thrdxi0@gmail.com?subject=Acesso%20%C3%A0%20%C3%A1rea%20de%20membros";
-export const LINK_CONTATO = "mailto:thrdxi0@gmail.com";
+// Área de membros da Kiwify, onde o aluno entra com o e-mail da compra.
+export const LINK_MEMBROS = "https://members.kiwify.com/";
+export const EMAIL_CONTATO = "thrdxi0@gmail.com";
+export const LINK_CONTATO = `mailto:${EMAIL_CONTATO}`;
+
+// Data da última atualização da política de privacidade e dos termos.
+export const ATUALIZADO_EM = "22 de dezembro de 2026";
 
 export const produtos = [
   { titulo: "Automação com IA", texto: "Fluxos que fazem o trabalho repetitivo sozinhos: atendimento, relatórios, envio de dados." },

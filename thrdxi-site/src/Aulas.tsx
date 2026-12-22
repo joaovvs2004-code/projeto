@@ -1,31 +1,5 @@
-import { modulos, type Aula } from "./aulas";
+import { modulos } from "./aulas";
 import { LINK_CONTATO, cursoPratica } from "./content";
-
-function MapaMental({ mapa }: { mapa: Aula["mapa"] }) {
-  return (
-    <div className="mapa" aria-label={`Mapa mental: ${mapa.centro}`}>
-      <span className="mapa-centro">{mapa.centro}</span>
-      <ul className="mapa-ramos">
-        {mapa.ramos.map((r) => (
-          <li key={r}>{r}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Fluxo({ passos }: { passos: string[] }) {
-  return (
-    <ol className="fluxo" aria-label="Fluxo da aula">
-      {passos.map((p, i) => (
-        <li key={p}>
-          <span>{p}</span>
-          {i < passos.length - 1 && <i aria-hidden="true" />}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export default function Aulas() {
   const total = modulos.reduce((n, m) => n + m.aulas.length, 0);
@@ -40,7 +14,7 @@ export default function Aulas() {
         <p className="rotulo">Curso online</p>
         <h1>Curso de IA <em>na prática</em>.</h1>
         <p className="sub">
-          {total} aulas divididas em {modulos.length} módulos. Cada aula tem objetivo, passo a passo, fluxo, mapa mental e uma dica para aplicar no mesmo dia.
+          {total} aulas divididas em {modulos.length} módulos. Cada aula tem objetivo, passo a passo, fluxo, mapa mental e uma dica para aplicar no mesmo dia. Abaixo está a ementa; o conteúdo completo fica na área de membros depois da compra.
         </p>
         <p className="preco-promo">
           <s>{cursoPratica.de}</s> <b>{cursoPratica.por}</b>
@@ -67,25 +41,6 @@ export default function Aulas() {
               <p className="rotulo">Aula {mi + 1}.{ai + 1}</p>
               <h3>{a.titulo}</h3>
               <p className="objetivo"><b>Objetivo:</b> {a.objetivo}</p>
-
-              <div className="aula-grade">
-                <div>
-                  <h4>Passo a passo</h4>
-                  <ol className="passos-aula">
-                    {a.passos.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ol>
-                </div>
-                <div>
-                  <h4>Mapa mental</h4>
-                  <MapaMental mapa={a.mapa} />
-                  <h4>Fluxo</h4>
-                  <Fluxo passos={a.fluxo} />
-                </div>
-              </div>
-
-              <p className="dica"><b>Dica:</b> {a.dica}</p>
             </article>
           ))}
         </section>
@@ -96,6 +51,9 @@ export default function Aulas() {
         <h2>Compre na <em>promoção</em>.</h2>
         <a className="cta" href={cursoPratica.link}>{cursoPratica.cta}</a>
       </section>
+      <p className="mini-txt">
+        <a href="#/privacidade">Política de Privacidade</a> · <a href="#/termos">Termos de Uso</a>
+      </p>
     </main>
   );
 }

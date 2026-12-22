@@ -3,9 +3,10 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import App from "./App";
 import Aulas from "./Aulas";
+import { Privacidade, Termos } from "./Legal";
 import "./styles.css";
 
-// Roteamento mínimo por hash: #/aulas mostra a página de aulas; o resto é o site.
+// Roteamento mínimo por hash: #/aulas, #/privacidade e #/termos têm página própria; o resto é o site.
 function Root() {
   const [rota, setRota] = useState(window.location.hash);
   useEffect(() => {
@@ -16,7 +17,10 @@ function Root() {
     window.addEventListener("hashchange", ouve);
     return () => window.removeEventListener("hashchange", ouve);
   }, []);
-  return rota === "#/aulas" ? <Aulas /> : <App />;
+  if (rota === "#/aulas") return <Aulas />;
+  if (rota === "#/privacidade") return <Privacidade />;
+  if (rota === "#/termos") return <Termos />;
+  return <App />;
 }
 
 createRoot(document.getElementById("root")!).render(

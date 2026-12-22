@@ -284,3 +284,10 @@ body::before {
 .aulas-fim em { color: #14140f; }
 .aulas-fim .rotulo { color: #6f6d63; }
 @media (max-width: 760px) { .aula-grade { grid-template-columns: 1fr; } .aula { padding: 1.2rem; } }
+
+/* Política de Privacidade e Termos de Uso */
+.legal-texto { max-width: 46rem; padding: 2rem 0 1rem; color: #d6d4cb; line-height: 1.7; }
+.legal-texto h2 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; color: var(--txt, #f3f1ea); }
+.legal-texto p, .legal-texto li { font-size: 1rem; }
+.legal-texto ul { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+.legal-texto a, .legal .mini-txt a { color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
