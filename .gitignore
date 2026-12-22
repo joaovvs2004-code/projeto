@@ -35,3 +35,12 @@ internet-remotion/public/clips/
 internet-remotion/tools/r3d/logs/
 internet-remotion/tools/r3d/logs_*.txt
 .vercel
+
+# HS Cortes (filme): camadas e quadros refeitos por render.sh
+hs-cortes-filme/r*/
+hs-cortes-filme/k*/
+hs-cortes-filme/q/
+hs-cortes-filme/fv/
+hs-cortes-filme/*.so
+hs-cortes-filme/pano.npz
+hs-cortes-filme/trilha.wav

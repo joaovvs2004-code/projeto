@@ -1,0 +1,13 @@
+[
+ {"frame":0,"kind":"action","label":"Maquina raspa o cabelo contra a camera","readable":0},
+ {"frame":40,"kind":"effect","label":"Duas passadas deixam HS em cabelo","line":"HS","role":"marca","readable":82,"read_until":119},
+ {"frame":120,"kind":"copy","label":"Cortina de fios com CORTE","line":"Corte","role":"servico","readable":121,"read_until":159},
+ {"frame":160,"kind":"effect","label":"Tesoura fecha e a cortina cai"},
+ {"frame":196,"kind":"effect","label":"Navalha tira a espuma e deixa BARBA","line":"Barba","role":"servico","readable":236,"read_until":279},
+ {"frame":280,"kind":"copy","label":"Do degrade ao pezinho, um objeto por batida","line":"Do degradê ao pezinho","role":"detalhe","readable":284,"read_until":359},
+ {"frame":360,"kind":"effect","label":"Capa cobre a lente e revela a cadeira"},
+ {"frame":400,"kind":"action","label":"Cadeira gira na luz azul"},
+ {"frame":410,"kind":"copy","label":"Senta ai","line":"Senta aí","role":"convite","readable":424,"read_until":479},
+ {"frame":480,"kind":"brand","label":"HS Cortes","line":"HS Cortes","role":"marca","readable":498,"read_until":609},
+ {"frame":500,"kind":"copy","label":"Chamada","line":"Agende no direct @hs.cortes","role":"chamada","readable":516,"read_until":609}
+]
