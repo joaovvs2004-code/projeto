@@ -33,12 +33,34 @@ function Entrar({ aviso }: { aviso?: string }) {
     e.preventDefault();
     setErro("");
     setEnviando(true);
-    const r = modo === "entrar"
-      ? await supabase.auth.signInWithPassword({ email, password: senha })
-      : await supabase.auth.signUp({ email, password: senha });
+    if (modo === "criar") {
+      // A conta é criada no servidor já confirmada, para o aluno entrar na hora.
+      let resp: Response | null = null;
+      try {
+        resp = await fetch("/api/criar-conta", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, senha }),
+        });
+      } catch { resp = null; }
+      if (resp && !resp.ok && resp.status < 500) {
+        const j = await resp.json().catch(() => ({}));
+        setEnviando(false);
+        setErro(j.erro || "Não foi possível criar a conta.");
+        return;
+      }
+      if (!resp || !resp.ok) {
+        // Servidor indisponível: cadastro direto no Supabase (pode pedir confirmação por e-mail).
+        const r = await supabase.auth.signUp({ email, password: senha });
+        setEnviando(false);
+        if (r.error) setErro(r.error.message);
+        else if (!r.data.session) setErro("Conta criada. Confirme o e-mail que enviamos e depois entre.");
+        return;
+      }
+    }
+    const r = await supabase.auth.signInWithPassword({ email, password: senha });
     setEnviando(false);
-    if (r.error) setErro(modo === "entrar" ? "E-mail ou senha não conferem." : r.error.message);
-    else if (modo === "criar" && !r.data.session) setErro("Conta criada. Confirme o e-mail que enviamos e depois entre.");
+    if (r.error) setErro("E-mail ou senha não conferem.");
   }
 
   return (

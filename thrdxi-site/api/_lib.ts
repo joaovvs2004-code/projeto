@@ -1,8 +1,9 @@
 // Código só do servidor (Vercel Functions). Nada daqui vai para o navegador.
-// Variáveis de ambiente, coladas pelo dono do site na Vercel:
-//   MP_ACCESS_TOKEN            Access Token de produção do Mercado Pago
-//   MP_WEBHOOK_SECRET          assinatura secreta das notificações (Webhooks) do Mercado Pago
-//   SUPABASE_SERVICE_ROLE_KEY  chave secreta do Supabase (service_role ou sb_secret_...)
+// Variáveis de ambiente na Vercel:
+//   MP_ACCESS_TOKEN            Access Token de produção do Mercado Pago (colado pelo dono)
+//   MP_WEBHOOK_SECRET          assinatura secreta das notificações do Mercado Pago (colada pelo dono)
+//   SUPABASE_SERVICE_ROLE_KEY  chave secreta do Supabase; a integração Supabase da Vercel
+//                              cria esta variável sozinha ao ligar o banco ao projeto
 // Opcionais: SUPABASE_URL e SITE_URL (têm valor padrão abaixo).
 
 export const SUPABASE_URL = process.env.SUPABASE_URL || "https://ykikldiycaykmlhznygr.supabase.co";
@@ -35,8 +36,14 @@ export async function usuarioDoToken(authHeader: string | undefined): Promise<{ 
 }
 
 /** Chamada ao banco com a chave secreta (ignora RLS). Só para o servidor. */
+export function chaveSecreta(): string {
+  const v = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  if (!v) throw new Error("variável de ambiente SUPABASE_SERVICE_ROLE_KEY não configurada");
+  return v;
+}
+
 export async function banco(caminho: string, init: RequestInit = {}) {
-  const chave = exigir("SUPABASE_SERVICE_ROLE_KEY");
+  const chave = chaveSecreta();
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${caminho}`, {
     ...init,
     headers: { apikey: chave, Authorization: `Bearer ${chave}`, "Content-Type": "application/json", ...(init.headers || {}) },
