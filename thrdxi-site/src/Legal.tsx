@@ -45,14 +45,16 @@ export function Privacidade() {
       <h2>2. Quais dados tratamos</h2>
       <ul>
         <li>
-          <b>Navegação no site:</b> o site não tem cadastro nem formulário e não grava cookies próprios. A hospedagem (Vercel) registra
-          endereço IP, navegador, data e páginas acessadas para manter o site seguro e funcionando. As fontes do site são carregadas do
-          Google Fonts, que recebe o seu endereço IP.
+          <b>Navegação no site:</b> a hospedagem (Vercel) registra endereço IP, navegador, data e páginas acessadas para manter o site
+          seguro e funcionando. As fontes do site são carregadas do Google Fonts, que recebe o seu endereço IP.
         </li>
         <li>
-          <b>Compras:</b> o pagamento acontece no checkout da Kiwify, que coleta nome, e-mail, CPF, telefone e os dados de pagamento. A
-          THRDXI não vê nem guarda os dados do seu cartão. Recebemos da Kiwify o necessário para liberar o acesso, dar suporte e cumprir
-          obrigações fiscais: nome, e-mail, CPF, telefone, produto comprado, valor e situação do pagamento.
+          <b>Conta na área de membros:</b> o seu e-mail e a sua senha, guardada de forma criptografada, e os cursos liberados para você.
+        </li>
+        <li>
+          <b>Compras:</b> o pagamento acontece no Mercado Pago, que coleta os dados de pagamento, como CPF e cartão. A THRDXI não vê nem
+          guarda os dados do seu cartão. Recebemos do Mercado Pago o produto comprado, o valor e a situação do pagamento, para liberar o
+          acesso, dar suporte e cumprir obrigações fiscais.
         </li>
         <li>
           <b>Contato:</b> quando você escreve para o nosso e-mail, tratamos o seu nome, o seu e-mail e o que você escrever.
@@ -69,7 +71,8 @@ export function Privacidade() {
 
       <h2>4. Com quem compartilhamos</h2>
       <ul>
-        <li><b>Kiwify:</b> processa os pagamentos e hospeda a área de membros, conforme a política de privacidade dela.</li>
+        <li><b>Mercado Pago:</b> processa os pagamentos, conforme a política de privacidade dele.</li>
+        <li><b>Supabase:</b> guarda as contas, os acessos e as aulas da área de membros, com servidores fora do Brasil, como nos Estados Unidos.</li>
         <li><b>Vercel:</b> hospeda o site. Os servidores podem ficar fora do Brasil, como nos Estados Unidos.</li>
         <li><b>Google:</b> entrega as fontes do site, também com servidores fora do Brasil.</li>
         <li><b>Autoridades:</b> só quando a lei ou uma ordem judicial exigir.</li>
@@ -78,9 +81,10 @@ export function Privacidade() {
 
       <h2>5. Cookies</h2>
       <p>
-        Este site não usa cookies próprios, de anúncio ou de rastreamento. O checkout e a área de membros da Kiwify podem usar cookies
-        próprios, explicados na política dela. Se um dia passarmos a usar cookies de análise ou de anúncio, vamos pedir o seu consentimento
-        antes.
+        Este site não usa cookies de anúncio ou de rastreamento. Quando você entra na área de membros, o navegador guarda um código de
+        sessão para manter você conectado; ele é necessário para o login e some quando você sai da conta. O checkout do Mercado Pago pode
+        usar cookies próprios, explicados na política dele. Se um dia passarmos a usar cookies de análise ou de anúncio, vamos pedir o seu
+        consentimento antes.
       </p>
 
       <h2>6. Por quanto tempo guardamos</h2>
@@ -100,8 +104,8 @@ export function Privacidade() {
 
       <h2>8. Segurança</h2>
       <p>
-        O site usa conexão criptografada (HTTPS) e não guarda dados de pagamento. O acesso aos dados recebidos da Kiwify fica restrito a quem
-        precisa deles para atender você.
+        O site usa conexão criptografada (HTTPS) e não guarda dados de pagamento. As senhas ficam criptografadas, cada aluno só vê os
+        próprios cursos, e as aulas só são entregues a quem tem acesso.
       </p>
 
       <h2>9. Menores de idade</h2>
@@ -125,26 +129,26 @@ export function Termos() {
 
       <h2>2. O que vendemos</h2>
       <p>
-        Cursos online e a assinatura THRDXI Acesso Total, entregues na área de membros da Kiwify. O acesso chega no e-mail usado na compra,
-        logo depois da confirmação do pagamento. Serviços sob medida, como automações e sites, têm orçamento e contrato próprios.
+        Cursos online e o THRDXI Acesso Total, entregues na área de membros deste site. O curso aparece na sua conta logo depois da
+        confirmação do pagamento. Serviços sob medida, como automações e sites, têm orçamento e contrato próprios.
       </p>
 
       <h2>3. Preços e pagamento</h2>
       <p>
-        Os preços estão no site e no checkout, em reais. O pagamento é feito pela Kiwify, por cartão, Pix, boleto ou Apple Pay. Promoções
+        Os preços estão no site e no checkout, em reais. O pagamento é feito pelo Mercado Pago, por Pix, cartão ou boleto. Promoções
         valem pelo período anunciado. Se houver diferença entre o preço do site e o do checkout, vale o menor.
       </p>
 
       <h2>4. Direito de arrependimento</h2>
       <p>
         Você pode desistir da compra em até 7 dias depois dela, sem precisar dar motivo, e recebe o valor pago de volta (art. 49 do Código de
-        Defesa do Consumidor). Peça o reembolso pela Kiwify ou pelo e-mail <a href={LINK_CONTATO}>{EMAIL_CONTATO}</a>.
+        Defesa do Consumidor). Peça o reembolso pelo e-mail <a href={LINK_CONTATO}>{EMAIL_CONTATO}</a>.
       </p>
 
-      <h2>5. Assinatura</h2>
+      <h2>5. Acesso Total</h2>
       <p>
-        A assinatura renova sozinha, todo mês ou todo ano, conforme o plano escolhido, até você cancelar. Você pode cancelar a qualquer
-        momento pela Kiwify. O acesso continua até o fim do período já pago, e não há cobrança depois do cancelamento.
+        O THRDXI Acesso Total libera todos os cursos por 30 dias ou por 1 ano, conforme a opção comprada. É um pagamento único, sem
+        renovação automática e sem cobrança depois do prazo. Para continuar, basta comprar de novo.
       </p>
 
       <h2>6. Uso do conteúdo</h2>
