@@ -1,6 +1,6 @@
 // Cria o pagamento no Mercado Pago (Checkout Pro) para o aluno logado.
 // O Access Token fica só aqui no servidor.
-import { PRODUTOS, SITE_URL, exigir, usuarioDoToken } from "./_lib.js";
+import { PRODUTOS, SITE_URL, tokenMP, usuarioDoToken } from "./_lib.js";
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") return res.status(405).json({ erro: "use POST" });
@@ -15,7 +15,7 @@ export default async function handler(req: any, res: any) {
 
     const r = await fetch("https://api.mercadopago.com/checkout/preferences", {
       method: "POST",
-      headers: { Authorization: `Bearer ${exigir("MP_ACCESS_TOKEN")}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${tokenMP()}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         items: [{ id: produtoId, title: produto.titulo, quantity: 1, unit_price: produto.preco, currency_id: "BRL" }],
         payer: { email: usuario.email },

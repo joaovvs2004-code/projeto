@@ -1,7 +1,7 @@
 // Código só do servidor (Vercel Functions). Nada daqui vai para o navegador.
 // Variáveis de ambiente na Vercel:
 //   MP_ACCESS_TOKEN            Access Token de produção do Mercado Pago (colado pelo dono)
-//   MP_WEBHOOK_SECRET          assinatura secreta das notificações do Mercado Pago (colada pelo dono)
+//   MP_WEBHOOK_SECRET          opcional: assinatura secreta das notificações do Mercado Pago
 //   SUPABASE_SERVICE_ROLE_KEY  chave secreta do Supabase; a integração Supabase da Vercel
 //                              cria esta variável sozinha ao ligar o banco ao projeto
 // Opcionais: SUPABASE_URL e SITE_URL (têm valor padrão abaixo).
@@ -36,6 +36,12 @@ export async function usuarioDoToken(authHeader: string | undefined): Promise<{ 
 }
 
 /** Chamada ao banco com a chave secreta (ignora RLS). Só para o servidor. */
+export function tokenMP(): string {
+  const v = process.env.MP_ACCESS_TOKEN || process.env.MP_ACESS_TOKEN;
+  if (!v) throw new Error("variável de ambiente MP_ACCESS_TOKEN não configurada");
+  return v;
+}
+
 export function chaveSecreta(): string {
   const v = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!v) throw new Error("variável de ambiente SUPABASE_SERVICE_ROLE_KEY não configurada");

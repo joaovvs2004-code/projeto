@@ -1,7 +1,7 @@
 // Recebe o aviso do Mercado Pago, confere a assinatura, busca o pagamento na API
 // do Mercado Pago (a fonte da verdade) e libera o acesso quando ele está aprovado.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { PRODUTOS, banco, exigir } from "./_lib.js";
+import { PRODUTOS, tokenMP, banco, exigir } from "./_lib.js";
 
 function assinaturaValida(xSignature: string, xRequestId: string, dataId: string, segredo: string): boolean {
   const partes = Object.fromEntries(
@@ -29,11 +29,19 @@ export default async function handler(req: any, res: any) {
     const dataId = String(req.query?.["data.id"] || corpo?.data?.id || "").toLowerCase();
     if (tipo !== "payment" || !dataId) return res.status(200).json({ ignorado: true });
 
-    const ok = assinaturaValida(String(req.headers["x-signature"] || ""), String(req.headers["x-request-id"] || ""), dataId, exigir("MP_WEBHOOK_SECRET"));
-    if (!ok) return res.status(401).json({ erro: "assinatura inválida" });
+    if (!/^[0-9a-z]{1,40}$/.test(dataId)) return res.status(200).json({ ignorado: "id inválido" });
+
+    // Com a assinatura secreta configurada, o aviso só vale se vier assinado pelo Mercado Pago.
+    // Sem ela, o aviso só serve de gatilho: o acesso depende do pagamento lido na API do
+    // Mercado Pago com o nosso token, que é a fonte da verdade.
+    const segredo = process.env.MP_WEBHOOK_SECRET;
+    if (segredo) {
+      const ok = assinaturaValida(String(req.headers["x-signature"] || ""), String(req.headers["x-request-id"] || ""), dataId, segredo);
+      if (!ok) return res.status(401).json({ erro: "assinatura inválida" });
+    }
 
     const r = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(dataId)}`, {
-      headers: { Authorization: `Bearer ${exigir("MP_ACCESS_TOKEN")}` },
+      headers: { Authorization: `Bearer ${tokenMP()}` },
     });
     if (!r.ok) return res.status(502).json({ erro: "pagamento não encontrado" });
     const p = (await r.json()) as { id: number; status: string; external_reference?: string; transaction_amount: number; currency_id: string };
