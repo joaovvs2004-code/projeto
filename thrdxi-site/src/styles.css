@@ -291,3 +291,18 @@ body::before {
 .legal-texto p, .legal-texto li { font-size: 1rem; }
 .legal-texto ul { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
 .legal-texto a, .legal .mini-txt a { color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Área de membros: conta, lista de cursos e aulas */
+.form-conta { display: grid; gap: 1rem; max-width: 26rem; margin-top: 1.6rem; }
+.form-conta label { display: grid; gap: 0.4rem; font-size: 0.9rem; color: #cfcdc4; }
+.form-conta input { padding: 0.85rem 1rem; border-radius: 14px; border: 1px solid var(--line); background: var(--vidro); color: inherit; font: inherit; }
+.form-conta input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.form-erro { color: #ffb4a8; font-size: 0.9rem; }
+button.link { background: none; border: 0; padding: 0; color: var(--acc); font: inherit; text-decoration: underline; cursor: pointer; }
+.membros-lista { margin-top: 2rem; }
+.membros-lista .cta { margin-top: 1rem; }
+.aula-titulo { width: 100%; text-align: left; background: none; border: 0; color: inherit; padding: 0; cursor: pointer; }
+.aula-conteudo { margin-top: 1rem; color: #d6d4cb; line-height: 1.7; }
+.aula-conteudo h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.aula-conteudo ol, .aula-conteudo ul { padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+.aula-conteudo blockquote { margin: 1.4rem 0 0; padding: 1rem 1.2rem; border-left: 3px solid var(--acc); background: var(--vidro); border-radius: 12px; }

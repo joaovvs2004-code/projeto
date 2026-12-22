@@ -92,7 +92,7 @@ export default function App() {
         <ul className="fatos entrada">
           <li className="creme"><b>3</b><span>cursos prontos para começar hoje</span></li>
           <li className="vidro"><b>1</b><span>área de membros com aulas e e-book</span></li>
-          <li className="vidro"><b>4</b><span>formas de pagar: cartão, Pix, boleto, Apple Pay</span></li>
+          <li className="vidro"><b>3</b><span>formas de pagar: Pix, cartão e boleto</span></li>
         </ul>
       </section>
 
@@ -175,7 +175,7 @@ export default function App() {
           </div>
           <div className="assina-preco">
             <p className="preco grande">{anual ? assinatura.anual : assinatura.mensal}</p>
-            <a className="cta" href={anual ? assinatura.linkAnual : assinatura.linkMensal}>Assinar agora <Seta /></a>
+            <a className="cta" href={anual ? assinatura.linkAnual : assinatura.linkMensal}>Comprar acesso <Seta /></a>
           </div>
         </article>
       </section>

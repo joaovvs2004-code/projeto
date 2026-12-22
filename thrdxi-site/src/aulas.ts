@@ -1,6 +1,6 @@
 // Ementa do curso da promoção de fim de ano: só títulos e objetivos.
 // O conteúdo completo das aulas (passo a passo, fluxo, mapa mental e dica) é pago
-// e fica só na área de membros da Kiwify, nunca no site público.
+// e fica só no banco da área de membros, liberado a quem comprou, nunca no código do site.
 
 export type Aula = { id: string; titulo: string; objetivo: string };
 
