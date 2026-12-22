@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HS Cortes | Barbearia</title>
+<meta name="claude:search" content="Site de uma página da barbearia HS Cortes. A pessoa vê a cadeira de barbeiro em 3D, escolhe um serviço, o dia e o turno, e envia o pedido de horário pelo Instagram ou pelo WhatsApp. Fundo preto com luz azul e objetos cromados.">
+<meta name="description" content="HS Cortes: corte, barba e acabamento com hora marcada. Escolha o serviço e o dia e envie o pedido pelo Instagram ou pelo WhatsApp.">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232a66ff'/%3E%3Cpath d='M12 17h8v11h8V17h8v30h-8V36h-8v11h-8zM41 17h12v7h-6v5h6v18H40v-7h6v-5h-5z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#agendar">Ir para o agendamento</a>
+
+<header class="topo">
+  <nav class="menu" aria-label="Principal">
+    <a href="#inicio" data-aba="inicio">Início</a>
+    <a href="#servicos" data-aba="servicos">Serviços</a>
+    <a href="#fim" data-aba="fim">Instagram</a>
+    <a class="destaque" href="#agendar" data-aba="agendar">Agendar</a>
+  </nav>
+</header>
+
+<main>
+  <section class="capa" id="inicio">
+    <div class="luz" aria-hidden="true"></div>
+    <h1 class="letreiro"><span class="corte"><span>HS</span></span> <span class="corte"><span>CORTES</span></span></h1>
+    <div class="cadeira" id="cadeira" role="slider" tabindex="0" aria-label="Cadeira de barbeiro em 3D. Arraste ou use as setas para girar." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 graus">
+      <img src="img/cadeira/00.webp" width="864" height="900" alt="" fetchpriority="high" draggable="false">
+      <canvas width="864" height="900" aria-hidden="true"></canvas>
+    </div>
+    <div class="chamada">
+      <p>Corte, barba e acabamento com hora marcada.</p>
+      <a class="botao" href="#agendar">Agendar horário</a>
+    </div>
+    <p class="dica" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</p>
+  </section>
+
+  <section class="servicos" id="servicos">
+    <div class="titulo">
+      <h2>Do degradê ao pezinho</h2>
+      <p>Toque no serviço para marcar.</p>
+    </div>
+    <div class="grade">
+      <a class="bloco b-corte" href="#agendar" data-servico="Corte">
+        <h3>Corte</h3><p>Máquina, tesoura ou os dois.</p><i class="mais" aria-hidden="true"></i>
+        <img src="img/maquina.webp" width="1100" height="1100" alt="" loading="lazy">
+      </a>
+      <a class="bloco b-barba" href="#agendar" data-servico="Barba">
+        <h3>Barba</h3><p>Espuma, navalha e contorno.</p><i class="mais" aria-hidden="true"></i>
+        <img src="img/barba.webp" width="1000" height="900" alt="" loading="lazy">
+      </a>
+      <a class="bloco b-pezinho" href="#agendar" data-servico="Pezinho">
+        <h3>Pezinho</h3><p>Só o acabamento, entre um corte e outro.</p><i class="mais" aria-hidden="true"></i>
+        <img src="img/navalha.webp" width="1100" height="760" alt="" loading="lazy">
+      </a>
+      <a class="bloco b-combo" href="#agendar" data-servico="Corte e barba">
+        <h3>Corte e barba</h3><p>Tudo no mesmo horário.</p><i class="mais" aria-hidden="true"></i>
+        <div class="tesoura" id="tesoura"><img src="img/tesoura/00.webp" width="900" height="700" alt="" loading="lazy"><canvas width="900" height="700"></canvas></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="agenda" id="agendar">
+    <div class="agenda-titulo">
+      <h2>Marque seu horário</h2>
+      <p>Escolha, envie e espere a confirmação da barbearia.</p>
+    </div>
+    <form class="fluxo" id="fluxo">
+      <svg class="fios" aria-hidden="true"></svg>
+
+      <fieldset class="passo p1">
+        <legend><small>Passo 1</small>Qual serviço?</legend>
+        <div class="opcoes" id="op-servico">
+          <label><input type="radio" name="servico" value="Corte"><span>Corte</span></label>
+          <label><input type="radio" name="servico" value="Barba"><span>Barba</span></label>
+          <label><input type="radio" name="servico" value="Pezinho"><span>Pezinho</span></label>
+          <label><input type="radio" name="servico" value="Corte e barba"><span>Corte e barba</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="passo p2">
+        <legend><small>Passo 2</small>Que dia e turno?</legend>
+        <div class="dias" id="dias" role="radiogroup" aria-label="Dia"></div>
+        <div class="opcoes turnos" role="radiogroup" aria-label="Turno">
+          <label><input type="radio" name="turno" value="de manhã"><span>Manhã</span></label>
+          <label><input type="radio" name="turno" value="à tarde"><span>Tarde</span></label>
+          <label><input type="radio" name="turno" value="à noite"><span>Noite</span></label>
+        </div>
+      </fieldset>
+
+      <div class="passo p3">
+        <div class="p3-texto">
+          <h3><small>Passo 3</small>Envie o pedido</h3>
+          <p class="mensagem" id="mensagem" aria-live="polite"></p>
+          <div class="envio">
+            <a class="botao" id="insta" href="https://ig.me/m/hs.cortes" target="_blank" rel="noopener">Enviar pelo Instagram</a>
+            <a class="botao vazado" id="whats" href="#agendar">Enviar pelo WhatsApp</a>
+          </div>
+          <p class="aviso" id="aviso" role="status">No Instagram a mensagem é copiada para você colar na conversa.</p>
+        </div>
+        <div class="poste" id="poste" aria-hidden="true"><img src="img/poste/00.webp" width="300" height="1000" alt="" loading="lazy"><canvas width="300" height="1000"></canvas></div>
+      </div>
+    </form>
+  </section>
+
+  <section class="fim" id="fim">
+    <picture>
+      <source media="(max-width: 760px)" srcset="img/bancada-v.webp" width="1000" height="1250">
+      <img src="img/bancada-h.webp" width="2000" height="900" alt="Bancada da barbearia com pote azul de pentes, espuma, pincel, máquina, tesoura, navalha e o poste listrado ao fundo" loading="lazy">
+    </picture>
+    <div class="fim-texto">
+      <h2>Veja os cortes no Instagram</h2>
+      <a class="botao claro" href="https://www.instagram.com/hs.cortes/" target="_blank" rel="noopener">Abrir @hs.cortes</a>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p>HS Cortes, barbearia</p>
+  <a href="https://www.instagram.com/hs.cortes/" target="_blank" rel="noopener">@hs.cortes</a>
+</footer>
+
+<nav class="abas" aria-label="Atalhos">
+  <a href="#inicio" data-aba="inicio"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"/></svg>Início</a>
+  <a href="#servicos" data-aba="servicos"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="2.8"/><circle cx="6.5" cy="17.5" r="2.8"/><path d="M8.8 8.2 20 18M8.8 15.8 20 6"/></svg>Serviços</a>
+  <a href="#agendar" data-aba="agendar"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/></svg>Agendar</a>
+  <a href="#fim" data-aba="fim"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg>Instagram</a>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
