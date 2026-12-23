@@ -44,3 +44,16 @@ hs-cortes-filme/fv/
 hs-cortes-filme/*.so
 hs-cortes-filme/pano.npz
 hs-cortes-filme/trilha.wav
+
+# HS Cortes (filme 2) e THRDXI (filme): camadas e quadros refeitos por render.sh
+hs-cortes-filme-2/k*/
+hs-cortes-filme-2/q/
+hs-cortes-filme-2/fv/
+hs-cortes-filme-2/*.so
+hs-cortes-filme-2/*.npz
+hs-cortes-filme-2/trilha.wav
+thrdxi-filme/k*/
+thrdxi-filme/q/
+thrdxi-filme/art/
+thrdxi-filme/anim.npz
+thrdxi-filme/trilha.wav
