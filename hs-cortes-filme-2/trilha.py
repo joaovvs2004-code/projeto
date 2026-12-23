@@ -76,7 +76,7 @@ mole=lambda x,a=.72:np.where(np.abs(x)<a,x,np.sign(x)*(a+(1-a)*np.tanh((np.abs(x
 m=pb.Pedalboard([pb.HighpassFilter(28),pb.LowShelfFilter(75,-1.5,.7),pb.PeakFilter(300,-1.8,.8),pb.PeakFilter(3000,.6,.7),pb.HighShelfFilter(9000,1.5,.7),pb.Compressor(-13,1.8,20,120)]); g0=dB(-15.5)/np.sqrt((s[:,q(168):q(312)]**2).mean()); s=mole(m((s*g0).astype(np.float32),SR))
 def lufs(p): r=subprocess.run(['ffmpeg','-hide_banner','-i',p,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr; z=r[r.rindex('Summary'):]; return float(re.search(r'I:\s+(-?[\d.]+)',z)[1]),float(re.search(r'LRA:\s+(-?[\d.]+)',z)[1]),float(re.search(r'Peak:\s+(-?[\d.]+)',z)[1])
 md=s.mean(0); la=(s[0]-s[1])/2; la=la+filt(la,220)*.35; s=np.stack([md+la,md-la])
-def teto(x,db=-1.3):
+def teto(x,db=-1.7):      # sobra 0,7 dB para a compressao AAC
     p=np.abs(resample_poly(x,4,1,axis=1)).max(0)[:x.shape[1]*4].reshape(-1,4).max(1); g=np.minimum(1,dB(db)/np.maximum(p,1e-9)); w=int(.003*SR); g=minimum_filter1d(g,2*w+1); r=np.exp(-1/(SR*.070)); o=np.empty(len(g)); a=1.
     for k,v in enumerate(g.tolist()): a=v if v<a else v+(a-v)*r; o[k]=a
     ke=np.hanning(w+2); return x*np.convolve(np.pad(o,w,mode='edge'),ke/ke.sum(),'same')[w:-w]

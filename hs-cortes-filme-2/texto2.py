@@ -31,15 +31,15 @@ def dia_(t):
     "valor mostrado: assenta nos extremos"
     return float(np.clip(C.dia(t),1,90))
 def odometro(t,y0,y1,esc):
-    "poligonos do contador no instante t; cada casa gira na vertical"
+    "poligonos do contador no instante t; cada casa gira na vertical. O numero seguinte so existe com a roda girando: parada, ele subiria junto na saida"
     v=dia_(t); alt=y1-y0; pas=alt*1.12; dz=sm(8.6,10.2,v); r=[1.,.46,1.06,.34,1.0*dz,.66+.34*sm(1.0,2.2,v)]; X,Lg=casas('DIA  0',rel=r); P=[]
     for i,c in enumerate('DIA'): P+=letra(c,X[i],Lg[i],y1,alt,esc)
     u=v%10; n=int(np.floor(v)); fr=v-n; fr=sm(.0,1.,fr) if n not in(1,90) else sm(.35,1.,fr)
     for k,f in((n,-fr),(n+1,1-fr)):
-        if k<=90: P+=letra(str(k%10),X[5],Lg[5],y1+f*pas,alt,esc)
+        if k<=90 and f<1: P+=letra(str(k%10),X[5],Lg[5],y1+f*pas,alt,esc)
     d=n//10; fd=sm(.0,1.,(v-n)) if n%10==9 else 0.
     for k,f in((d,-fd),(d+1,1-fd)):
-        if 0<k<=9 and Lg[4]>26: P+=letra(str(k),X[4],Lg[4],y1+f*pas,alt,esc)
+        if 0<k<=9 and f<1 and Lg[4]>26: P+=letra(str(k),X[4],Lg[4],y1+f*pas,alt,esc)
     return P
 FV,FH=318,358      # entra VOLTE PRO; vira HS CORTES
 def mascara(f,ss=3,n=25):
