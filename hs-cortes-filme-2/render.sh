@@ -7,6 +7,6 @@ export PY=${PY:-python3} PYTHONPATH=../hs-cortes-filme; BPY=${BPY:-python3}     
 [ -f libgera.so ] || g++ -std=c++17 -O3 -march=native -ffast-math -shared -fPIC -pthread gera.cpp -o libgera.so
 [ -f cabeca.npz ] || $PY cabeca.py .11          # escultura da cabeca
 [ -f maquina.npz ] || $BPY pecas.py             # maquina de corte
-for i in 0 1; do $PY cena2.py "list(range($i,480,2))" 1080 1920 16 k 2 & done; wait
+for i in 0 1; do $PY cena2.py "list(range($i,433,2))" 1080 1920 16 k 2 & done; wait      # do 432 em diante a imagem e a mesma
 [ -f trilha.wav ] || $PY trilha.py
 ./fecha.sh

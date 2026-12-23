@@ -20,7 +20,7 @@ def dia1(p):
     "comprimento do corte recem feito"
     th=angulo(p); zb=np.interp(th,_TH,_ZB); zt=np.interp(th,_TH,_ZT); s=(p[:,2]-zb)/(zt-zb); L=.012+.95*np.clip(s,0,1)**1.9; L=np.where(s<=0,.012*np.clip(1+s*2.2,0,1),L); t=sm(.86,1.30,s); topo=3.5+.5*ruido(p,.9,5)+.5*sm(2,7,p[:,1]); return np.maximum(L*(1-t)+topo*t,0)
 class Cabelo:
-    def __init__(s,dens=270,seed=2,barba=62):
+    def __init__(s,dens=270,seed=2,barba=110):
         Z=np.load('cabeca.npz'); V,F,N=Z['V'].astype(float),Z['F'],Z['N'].astype(float); s.D=np.ascontiguousarray(Z['D'],np.float32); s.lo,s.h=Z['lo'],float(Z['h']); g=np.random.default_rng(seed); a,b,c=V[F[:,0]],V[F[:,1]],V[F[:,2]]; ar=.5*np.linalg.norm(np.cross(b-a,c-a),axis=1); m=(a+b+c)/3
         am=m.copy(); am[:,0]=np.abs(am[:,0]); fora=CB.orelha(am.astype(np.float32))>.42; h=linha(m)
         cab=fora&(h>-.25)&(m[:,2]>-7); nuca=fora&(~cab)&(m[:,1]<-4.2)&(m[:,2]<-4.6)&(m[:,2]>-9.6)
@@ -37,10 +37,11 @@ class Cabelo:
         from scipy.spatial import cKDTree
         k=int(s.n/95); C0=R[g.choice(s.n,k,replace=False)]; _,j=cKDTree(C0).query(R+.10*np.stack([ruido(R,2.2,k_) for k_ in(31,32,33)],1)); s.cl=C0[j]; s.idm=j; g2=g.normal(size=k)[j]; g3=g.random(k)[j]; topo=sm(7.8,9.6,R[:,2])
         s.inc=np.radians(np.where(s.t==4,42,np.where(s.t==3,74,np.where(s.t==2,58,60-16*topo)))+5*s.g1+(6+9*topo)*g2); s.ph=(g3*6.28+.55*g.normal(size=s.n)); s.kf=1.15+.75*g.random(k)[j]; s.oa=.22+.30*g3+.10*np.abs(g.normal(size=s.n)); s.oa=np.where(g.random(s.n)<.035,s.oa*2.6,s.oa); s.w=np.where(s.t==0,.50+.25*topo,.45)
-        s.rad=.0056*(.82+.36*s.rnd)*np.where(s.t==4,1.5,1.); s.topo=topo
+        s.rad=.0056*(.82+.36*s.rnd)*np.where(s.t==4,1.15,1.); s.topo=topo
+        w=sm(4.2,6.2,-R[:,1])*sm(-9.6,-8.2,R[:,2]); s.pel=np.where(s.rnd<w,.3+.7*w,0)      # pelo do pescoco some aos poucos
     def comprimento(s,dia,cortado=None):
         "dia: numero ou vetor por fio"
-        L=np.where(s.t==0,s.L1+TAXA*(dia-1)*s.taxa,np.where(s.t==1,.016*(dia-1)*s.taxa,np.where(s.t==2,.034*(dia-1)*s.taxa,np.where(s.t==4,.42+.30*np.clip((np.abs(s.R[:,0])-2)/2,0,1)+.12*s.rnd,(.55+.5*s.rnd)*(1-.35*np.clip((np.abs(s.R[:,0])-3)/1.8,0,1)))))); return np.maximum(L,0)
+        L=np.where(s.t==0,s.L1+TAXA*(dia-1)*s.taxa,np.where(s.t==1,.016*(dia-1)*s.taxa*s.pel,np.where(s.t==2,.034*(dia-1)*s.taxa,np.where(s.t==4,(.25+.20*np.clip((np.abs(s.R[:,0])-2)/2,0,1)+.10*s.rnd)*(s.rnd<.5),(.55+.5*s.rnd)*(1-.35*np.clip((np.abs(s.R[:,0])-3)/1.8,0,1)))))); return np.maximum(L,0)
     def pontos(s,L,psi=0.,cent=0.,lag=0.,gx=0.,gy=0.,K=9,th=4,Lb=5.2,kg=1.,sel=None,forca=None):
         i=slice(None) if sel is None else sel; f=lambda x:np.ascontiguousarray(x[i],np.float32); L=f(L); alto=np.clip((L-1.2)/4,0,1); A=dict(R=f(s.R),Nn=f(s.Nn),F=f(s.F),L=L,inc=f(s.inc)*(1-.16*np.clip(L/1.6,0,1)*(1-f(s.topo))),ph=f(s.ph),ca=f(s.oa)*(.20+1.15*alto**2.2),kf=f(s.kf),cl=f(s.cl),clw=f(s.w)); o=np.empty((len(L),K,3),np.float32); q=Pr(N=len(L),K=K,Lb=Lb,kg=kg,cent=cent,lag=lag,ax=AX,ay=AY,c=cos(psi),s=sin(psi),gx=gx,gy=gy,nx=s.D.shape[0],ny=s.D.shape[1],nz=s.D.shape[2],h=s.h,th=th)
         k=[np.ascontiguousarray(v,np.float32) for v in A.values()]; [setattr(q,n,v.ctypes.data) for n,v in zip(A,k)]; q.D=s.D.ctypes.data; q.lo[:]=s.lo; q.out=o.ctypes.data; fo=None if forca is None else np.ascontiguousarray(forca[i],np.float32); q.fx=None if fo is None else fo.ctypes.data; _l.fios(C.byref(q)); return o
