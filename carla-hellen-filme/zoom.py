@@ -104,7 +104,7 @@ def entra(t,base,c0,r0):
     return base*(1-op)+o*op if op<1 else o
 def quadro(t,base=None,n=None,W=1080,H=1920):
     "base: ultimo quadro 3D (f270) em luz de cena, para o fundo do primeiro mergulho"
-    ob=.27; v=abs(lam(t+ob)-lam(t-ob))*1.9; n=n or int(np.clip(v*560/5,1,18)); o=np.zeros((H,W,3),np.float32); p=t-TL; fs=fase(t if p<0 else TL+22*(1-exp(-p/22.))); rr=niveis(t)[1]; ar=[aro(round(fs+m*1.3,4),liso(rr[m])) for m in range(NF+1)]; mi=miolo(round(fs*1.6,4))
+    ob=.27; v=abs(lam(t+ob)-lam(t-ob))*1.9; n=n or int(np.clip(ceil(v*560/1.6),1,28)); o=np.zeros((H,W,3),np.float32); p=t-TL; fs=fase(t if p<0 else TL+22*(1-exp(-p/22.))); rr=niveis(t)[1]; ar=[aro(round(fs+m*1.3,4),liso(rr[m])) for m in range(NF+1)]; mi=miolo(round(fs*1.6,4))
     for j in range(n):
         tt=t+((j+.5)/n-.5)*2*ob*(t<TL); c,r=niveis(tt); a=np.zeros((H,W,3),np.float32); ini=max([m for m in range(NF+1) if abs(r[m])*.88>hypot(max(c[m].real,W-c[m].real),max(c[m].imag,H-c[m].imag))] or [-1])
         if ini<0 and base is not None: s=r[0]/RH; g=1/s; z=-c[0]*g+C; M=np.float32([[g.real,-g.imag,z.real],[g.imag,g.real,z.imag]]); a[:]=cv2.warpAffine(base,M,(W,H),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
