@@ -14,6 +14,7 @@ Tudo é gerado por código. `render.sh` refaz o filme do zero e retoma de onde p
 - Tempos, queda dos dominós e câmera: `onda.py`
 - Textos das peças e do cartaz: `arte.py`
 - Cena 3D: `cena.py` (Blender); cor e acabamento: `cor.py` e `monta.py`
+- Rastro nos dominós deitados, para a grade não tremer com a câmera rápida: `grade.py`
 - Trilha: `trilha.py` (toda sintetizada)
 
 Créditos: fontes Bricolage Grotesque e Instrument Serif (SIL Open Font License, ver `fontes/`).
