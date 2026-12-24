@@ -9,7 +9,7 @@ def prep(txt,alt,esp,dx):
     G,P,L=linha(txt,alt,esp); x=0.; adv=[]
     for ch in txt: x+=(.30+esp if ch==' ' else ADV[LETRAS.index(ch)]+esp)*alt; adv.append(x)
     x0=-L/2+dx; return G,P,L,x0,lambda n:x0+(adv[n-1] if n else 0)+.13*alt+.09
-A1=prep(T1,ALT,.02,-.12); A2=prep(T2,ALTB,.02,-.12); A3=prep(T3,ALT3,.035,-.245)
+A1=prep(T1,ALT,.02,.12); A2=prep(T2,ALTB,.02,-.12); A3=prep(T3,ALT3,.035,-.245)
 XI=A3[3]+A3[2]+.035*ALT3+ADV[LETRAS.index('I')]*ALT3/2                  # onde o I termina a marca
 def cama():
     n1=10600; x1=rng.uniform(-10.5,10.5,n1); z1=rng.uniform(-12,21.5,n1); s1=rng.uniform(.30,.55,n1); y1=rng.uniform(.0,.16,n1); n2=5200; x2=rng.uniform(-46,46,n2); z2=rng.uniform(-70,-11,n2); s2=rng.uniform(.6,1.2,n2); y2=rng.uniform(.0,.3,n2)
