@@ -57,6 +57,13 @@ thrdxi-filme/q/
 thrdxi-filme/art/
 thrdxi-filme/anim.npz
 thrdxi-filme/trilha.wav
+thrdxi-filme-2/q/
+thrdxi-filme-2/prova/
+thrdxi-filme-2/f1/
+thrdxi-filme-2/site/q/
+thrdxi-filme-2/*.so
+thrdxi-filme-2/*.npz
+thrdxi-filme-2/trilha.wav
 
 # Carla Hellen Studio (filme): fotos de clientes e MP4 ficam fora (repositorio publico); o resto e refeito por render.sh
 carla-hellen-filme/fotos/

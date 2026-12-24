@@ -1,0 +1,13 @@
+// filma.js: grava o site real da THRDXI quadro a quadro, com relogio controlado (as engrenagens giram no tempo certo)
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'../../thrdxi-site/dist'),D=process.argv[2],N=+process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
+const s=http.createServer((q,r)=>{let f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())f=path.join(R,'index.html');r.setHeader('content-type',T[path.extname(f)]||'application/octet-stream');r.end(fs.readFileSync(f));}).listen(0,async()=>{
+ fs.mkdirSync(D,{recursive:true});const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:390,height:815},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ await p.addInitScript(()=>{let livre=true,agora=0,base=performance.now.bind(performance),raf=window.requestAnimationFrame.bind(window),fila=new Map(),id=1,ini=Date.now();const t=()=>livre?base():agora;performance.now=t;const D0=Date;Date.now=()=>livre?D0.prototype.constructor.now0():ini+agora;D0.now0=()=>ini+base();
+  window.requestAnimationFrame=f=>{const k=id++;if(livre)raf(x=>{f(t())});else fila.set(k,f);return k;};window.cancelAnimationFrame=k=>fila.delete(k);window.__para=()=>{agora=base();livre=false;};window.__passo=ms=>{agora+=ms;const q=[...fila.values()];fila.clear();for(const f of q){try{f(agora)}catch(e){}}};});
+ await p.goto('http://localhost:'+s.address().port,{waitUntil:'load',timeout:30000}).catch(e=>console.log('ir',e.message));await p.waitForTimeout(3000);
+ await p.addStyleTag({content:'button[aria-label*="movimento" i],.pausar,.pausa{visibility:hidden!important} html{scroll-behavior:auto!important}'});
+ await p.evaluate(()=>{for(const e of document.querySelectorAll('button'))if(/pausar movimento/i.test(e.textContent))e.style.visibility='hidden';window.__para();});await p.waitForTimeout(200);for(let i=0;i<4;i++)await p.evaluate(()=>window.__passo(33.3));
+ const ea=u=>{u=Math.min(1,Math.max(0,u));return u*u*u*(u*(6*u-15)+10)};
+ for(let i=0;i<N;i++){const t=i/30,y=1330*ea((t-.62)/1.05);await p.evaluate(([y])=>{window.scrollTo(0,y);window.__passo(33.34);},[y]);await p.screenshot({path:D+'/'+String(i).padStart(3,'0')+'.jpg',type:'jpeg',quality:93});}
+ console.log('ok',N);await b.close();s.close();});
