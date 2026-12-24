@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Globo de neve</title>
+<meta name="claude:search" content="Presente de Natal interativo em português: um globo de neve numa noite azul, com casinha, árvore, poste e um cachorrinho de cachecol vermelho. Arrastar o dedo sacode a neve e tocar em cada coisa acende uma luz. No fim o cachorrinho vem até o vidro e a neve forma uma mensagem de Natal.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face { font-family: Caveat; font-weight: 700; src: url(data:font/woff2;base64,/*CAVEAT*/) format('woff2'); }
+html, body { height: 100%; margin: 0; background: #0a1740; overflow: hidden; overscroll-behavior: none; }
+body { font: 700 24px/1.15 Caveat, 'Segoe Print', cursive; color: #f3f6ff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#palco { position: relative; height: 100%; touch-action: none; cursor: grab; opacity: 0; transition: opacity .9s ease; }
+#palco:not(.pronto) { pointer-events: none; }
+#palco.pronto { opacity: 1; }
+#palco.apaga { opacity: 0; transition-duration: .45s; }
+#palco.pega { cursor: grabbing; }
+canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#dica { position: absolute; left: 16px; right: 16px; margin: 0; text-align: center; font-size: 25px; pointer-events: none; opacity: 0; transition: opacity .7s ease; text-shadow: 0 1px 8px rgba(8, 20, 66, .8); }
+#dica.ver { opacity: .95; }
+button { font: inherit; color: inherit; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+#som { position: absolute; right: 12px; top: 12px; width: 48px; height: 48px; border-radius: 50%; background: rgba(12, 26, 76, .62); box-shadow: inset 0 0 0 1px rgba(205, 222, 255, .30); display: grid; place-items: center; }
+#som svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#som .onda { display: none; } #som[aria-pressed=true] .onda { display: block; } #som[aria-pressed=true] .mudo { display: none; }
+#denovo { position: absolute; left: 50%; min-height: 50px; padding: 2px 28px 5px; border-radius: 25px; background: #fbeccb; color: #1b2656; font-size: 27px; white-space: nowrap; box-shadow: 0 8px 26px rgba(5, 14, 52, .5); transform: translate(-50%, 12px); opacity: 0; visibility: hidden; transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1), visibility 0s .8s; }
+#denovo.ver { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+#denovo:active { background: #ffe0a0; }
+.coisa { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 16px; background: none; font-size: 0; pointer-events: none; }
+.leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { #palco, #dica, #denovo { transition-duration: .01s; } }
+</style>
+</head>
+<body>
+<main id="palco">
+  <canvas id="fundo" aria-hidden="true"></canvas>
+  <canvas id="cena" role="img" aria-label="Globo de neve com uma casinha, uma árvore, um poste e um cachorrinho de cachecol vermelho dormindo na neve"></canvas>
+  <canvas id="moldura" aria-hidden="true" style="pointer-events:none"></canvas>
+  <button class="coisa" type="button">Janela da casinha</button>
+  <button class="coisa" type="button">Chaminé</button>
+  <button class="coisa" type="button">Árvore</button>
+  <button class="coisa" type="button">Poste</button>
+  <button class="coisa" type="button">Cachorrinho</button>
+  <button class="coisa" type="button">Balançar o globo</button>
+  <p id="dica"></p>
+  <button id="denovo" type="button">Ver de novo</button>
+  <button id="som" type="button" aria-pressed="false" aria-label="Som">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6v4.8h3.4L12 18.4V5.6L7.4 9.6Z"/><path class="onda" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mudo" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg>
+  </button>
+  <p id="fala" class="leitor" aria-live="polite"></p>
+</main>
+<script src="../comum/base.js"></script>
+<script src="../comum/cao.js"></script>
+<script src="cenario.js"></script>
+<script src="globo.js"></script>
+</body>
+</html>
