@@ -1,6 +1,7 @@
 "Sons da trilha do filme 2 da THRDXI, todos sintetizados aqui. 120 BPM (15 quadros por tempo). nota(0) = la 110 Hz"
-import sys,numpy as np,soundfile as sf,pedalboard as pb
-from scipy.signal import butter,sosfilt,fftconvolve,stft,istft,lfilter
+import sys,re,subprocess,numpy as np,soundfile as sf,pedalboard as pb
+from scipy.signal import butter,sosfilt,fftconvolve,stft,istft,lfilter,resample_poly
+from scipy.ndimage import minimum_filter1d
 SR=48000; FPS=30.; FIM=589; N=int(FIM/FPS*SR)+2*SR; pi=np.pi; G=np.random.default_rng(11)
 q=lambda f:int(round(f/FPS*SR)); T=lambda d:np.arange(int(d*SR))/SR; dB=lambda x:10**(x/20); nota=lambda k:110.*2**(k/12)
 def filt(x,lo=None,hi=None,o=2):
@@ -102,3 +103,9 @@ def estalo(v=1.):
     "estalo de dedos"
     t=T(.22); p=sum(np.where(t>=d,np.exp(-np.maximum(t-d,0)/s),0)*a for d,s,a in((0,.0016,.5),(.007,.0020,.55),(.0125,.017,1.))); n=ruido(len(t)); return fim((filt(n,1500,3400)*p*.62+filt(n,3400,11000)*p*np.exp(-t/.03)*.34+np.sin(2*pi*1720*t)*np.where(t>.0125,np.exp(-(t-.0125)/.010),0)*.25)*v)
 def ganza(v=1.,d=.050): t=T(d+.05); return fim(filt(ruido(len(t)),6200,14500)*np.where(t<d*.45,(t/(d*.45))**1.6,np.exp(-(t-d*.45)/(d*.34)))*.42*v)
+# ---------------- medida e teto do master
+def lufs(p): r=subprocess.run(['ffmpeg','-hide_banner','-i',p,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr; z=r[r.rindex('Summary'):]; return float(re.search(r'I:\s+(-?[\d.]+)',z)[1]),float(re.search(r'LRA:\s+(-?[\d.]+)',z)[1]),float(re.search(r'Peak:\s+(-?[\d.]+)',z)[1])
+def teto(x,db=-1.7):
+    p=np.abs(resample_poly(x,4,1,axis=1)).max(0)[:x.shape[1]*4].reshape(-1,4).max(1); g=np.minimum(1,dB(db)/np.maximum(p,1e-9)); w=int(.003*SR); g=minimum_filter1d(g,2*w+1); r=np.exp(-1/(SR*.070)); o=np.empty(len(g)); a=1.
+    for k,v in enumerate(g.tolist()): a=v if v<a else v+(a-v)*r; o[k]=a
+    ke=np.hanning(w+2); return x*np.convolve(np.pad(o,w,mode='edge'),ke/ke.sum(),'same')[w:-w]

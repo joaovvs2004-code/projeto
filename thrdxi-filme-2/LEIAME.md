@@ -1,6 +1,6 @@
 # THRDXI: filme de divulgação 2
 
-`thrdxi-2.mp4`: 1080x1920, 30 qps, 19,6 s, com som. Pronto para Reels, Stories e WhatsApp.
+`thrdxi-2-narrado.mp4` (com narração) e `thrdxi-2.mp4` (só trilha): 1080x1920, 30 qps, 19,6 s, com som. Prontos para Reels, Stories e WhatsApp. A imagem é a mesma nos dois.
 
 A ideia: você escreve, aperta Enter e a frase vira a coisa.
 
@@ -23,4 +23,12 @@ Só entra material da THRDXI: a engrenagem do site (mesma geometria de `thrdxi-s
 - Trilha: `trilha.py`, `som.py` (toda sintetizada, 120 BPM)
 - Prova rápida de um trecho: `python fila.py 0 1 prova 270 4 200 300` (pasta, largura, amostras, do quadro ao quadro)
 
-Crédito: fonte Bricolage Grotesque (SIL Open Font License, ver `fontes/`).
+## Narração
+
+"Uma máquina. Você escreve, e ela funciona. Um filme. Quem faz é a IA. Um site. No ar. Agora, a sua ideia. Aprenda a criar com IA."
+
+- Mistura: `narra.py`; tempo de cada frase: `falas.py`. A trilha abaixa só enquanto a voz fala, e as batidas do Enter continuam inteiras.
+- Voz: `voz.wav`, sintética. A fala vem do Piper (vozes brasileiras cadu e faber) e o timbre grave vem de `timbre.wav`, voz criada com o Qwen3-TTS a partir de uma descrição escrita, sem imitar ninguém. `troca_timbre.py` junta os dois.
+- Para trocar uma frase: gere com o Piper, passe em `troca_timbre.py`, cole no fim de `voz.wav` e aponte o trecho em `falas.py`.
+
+Créditos: Piper (vozes CC0), Qwen3-TTS (Apache 2.0), Chatterbox (MIT); fonte Bricolage Grotesque (SIL Open Font License, ver `fontes/`).

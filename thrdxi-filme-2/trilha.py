@@ -1,7 +1,5 @@
 """Trilha do filme 2 da THRDXI. 120 BPM, re menor que abre em re maior so na marca. Quadros: 0 maquina | 199 mosaico | 304 celular | 499 marca. Tudo cai na grade que comeca no primeiro Enter (1,62 s)."""
-from som import *; import subprocess,re
-from scipy.signal import resample_poly
-from scipy.ndimage import minimum_filter1d
+from som import *
 import cena1,cena2,cena3
 Q=lambda f:f/FPS
 S2,S3=199,304; F=lambda t,s=0:s+t*FPS; B=lambda k:48.6+15*k                       # B(k): quadro do tempo k
@@ -100,12 +98,7 @@ placa=corta(placa,199.2,203.5,.10); sala=corta(sala,199.2,203.5,.10)
 FAD=dict(bat=0.,baixo=-5.5,mus=1.,sinos=3.5,foley=1.5,fx=-1.); EST={k:BUS[k]*dB(FAD[k]) for k in FAD}; EST['espaco']=sala+placa; s=sum(EST.values()); i=q(FIM); cau=np.ones(N); cau[q(558):i]=np.linspace(1,0,i-q(558))**1.5; cau[i:]=0; cau[:240]*=np.linspace(0,1,240)
 mole=lambda x,a=.72:np.where(np.abs(x)<a,x,np.sign(x)*(a+(1-a)*np.tanh((np.abs(x)-a)/(1-a))))
 m=pb.Pedalboard([pb.HighpassFilter(28),pb.LowShelfFilter(75,-.8,.7),pb.PeakFilter(300,-1.5,.8),pb.PeakFilter(3400,.8,.7),pb.HighShelfFilter(9500,1.5,.7),pb.Compressor(-15,1.8,20,160)]); g0=dB(-16.)/np.sqrt((s[:,q(109):q(168)]**2).mean()); s=mole(m((s*g0).astype(np.float32),SR))
-def lufs(p): r=subprocess.run(['ffmpeg','-hide_banner','-i',p,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr; z=r[r.rindex('Summary'):]; return float(re.search(r'I:\s+(-?[\d.]+)',z)[1]),float(re.search(r'LRA:\s+(-?[\d.]+)',z)[1]),float(re.search(r'Peak:\s+(-?[\d.]+)',z)[1])
 md=s.mean(0); la=(s[0]-s[1])/2; la=la+filt(la,220)*.25; s=np.stack([md+la,md-la])
-def teto(x,db=-1.7):
-    p=np.abs(resample_poly(x,4,1,axis=1)).max(0)[:x.shape[1]*4].reshape(-1,4).max(1); g=np.minimum(1,dB(db)/np.maximum(p,1e-9)); w=int(.003*SR); g=minimum_filter1d(g,2*w+1); r=np.exp(-1/(SR*.070)); o=np.empty(len(g)); a=1.
-    for k,v in enumerate(g.tolist()): a=v if v<a else v+(a-v)*r; o[k]=a
-    ke=np.hanning(w+2); return x*np.convolve(np.pad(o,w,mode='edge'),ke/ke.sum(),'same')[w:-w]
 gan=0.
 for _ in range(3): o=teto(s*dB(gan))*cau; sf.write('trilha.wav',o[:,:i].T,SR,'PCM_24'); L=lufs('trilha.wav'); gan+=-14.0-L[0]
 print('LUFS %.1f LRA %.1f pico %.1f dBTP'%L,'ganho',round(gan,1)); TR_=((0,42),(42,64),(64,95),(95,108),(108,139),(139,169),(169,190),(190,199),(199,204),(204,228),(228,258),(258,304),(304,348),(348,411),(411,424),(424,468),(468,498),(498,540),(540,589)); rms=lambda z,a,b:20*np.log10(np.sqrt((z[:,q(a):q(b)]**2).mean())+1e-9)
