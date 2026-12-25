@@ -46,7 +46,7 @@ f=c+3.; d=4.2
 while f<F(6.42): poe('foley',filt(dente(-7,1.),None,3600),f,5.,.4*np.sin(f),sala=-11,placa=-9); f+=d; d*=.97 if f<F(6.2) else .72
 for j in range(3): poe('bat',filt(bumbo(1.,.2),None,500),c+7.5*j+3,-6.5,placa=-14)
 poe('mus',coro([5,12,17,24],.75,.35,1.),c+2,-13.,placa=-7)
-poe('fx',sopro(Q(17),.985,400,9000,1.,3.2),B(10)-16.6,-1.,placa=-16); w=sino(41,1.,.7)[::-1]; poe('fx',w,B(10)-len(w)/SR*FPS,-11,placa=-14); x=metais([5,12,17,24],.5,.45,300,5200)[:,:q(15)]; poe('mus',x*np.linspace(0,1,x.shape[1])**2,B(10)-15,-2.)
+poe('fx',filt(sopro(Q(17),.985,400,9000,1.,3.2),None,5500),B(10)-16.6,-1.,placa=-16); w=sino(41,1.,.7)[::-1]; poe('fx',w,B(10)-len(w)/SR*FPS,-11,placa=-14); x=metais([5,12,17,24],.5,.45,300,5200)[:,:q(15)]; poe('mus',x*np.linspace(0,1,x.shape[1])**2,B(10)-15,-2.)
 # ================= 2. um filme (199-304)
 z=T(1.1); poe('foley',filt(np.tanh(np.sin(2*pi*120*z)*3+.6*np.sin(2*pi*240*z)),300,4200)*np.minimum((1.1-z)/.1,1)*(.25+.5*np.exp(-z/.12)),S2,-17,placa=-16); poe('mus',pad([-7,0,5],Q(29),.10,420)*1.3,S2+1,-9.,placa=-14)
 fala(cena2.TXT,cena2.TK,S2,-4.5,.40,None,[17,20,0,24,27,29,32,36],-20.)

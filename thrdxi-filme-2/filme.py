@@ -23,22 +23,23 @@ def mosaico(t,W,H,spp,esc=1.):
     e0,g0,f0=c.camera(max(t-hO,0)); e1,g1,f1=c.camera(t+hO); tr=c.tremor(t); perto=1-float(sm(1.0,1.3,t))
     cam=dict(eye0=e0+tr,eye1=e1+tr,tgt0=g0+tr*.4,tgt1=g1+tr*.4,focal=(f0*esc,f1*esc),lente=.030*float(sm(.12,.5,t))*perto,foco=float(np.linalg.norm(e0-np.array([g0[0],.5,0]))))
     o=render(c.pecas(t,hO),W,H,cam,c.luzes(t),spp=spp,env=((.012,.013,.016),(.002,.002,.002)),piso=(-.05,(.004,.004,.0045),.4),neb=75.+400*(1-perto)); L,a,z=camada(o,(.007,.0075,.009)); return L+ceu(H)*(1-cv2.GaussianBlur(o[1][...,3],(0,0),1.))[...,None]
-TW,TT=720,1504
 def _fx(t,ei):
     import cena1 as c; return [[*q[:9],*(np.array(q[9:12])*.42),*q[12:]] for q in c.BASE_FX]+c.corre(t,ei+.75,1.2,.11,4.)
 def tela(t,lev):                                              # o que aparece no celular: o mosaico, que resolve no primeiro filme da THRDXI, e depois do Enter o site real
     import cena3 as c
-    r=float(sm(c.E1+.02,c.E1+.26,t)); T=None; Y0=112; le_=lambda p,h:destom(cv2.cvtColor(cv2.resize(cv2.imread(p),(TW,h),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2RGB)/255.)
+    u=2 if lev or t>.8 else 3; TW,TT,Y0,AL,CEL_=360*u,752*u,56*u,640*u,5*u      # de perto a tela vai em resolucao cheia
+    r=float(sm(c.E1+.02,c.E1+.26,t)); T=None; le_=lambda p,h:destom(cv2.cvtColor(cv2.resize(cv2.imread(p),(TW,h),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2RGB)/255.)
     if r<1:
-        T=np.zeros((TT,TW,3),f4); T[Y0:Y0+1280]=le_(f'{AQ}/f1/hd/{min(224+int(round(max(0,t-.66)*30)),275):04d}.png',1280)
+        T=np.zeros((TT,TW,3),f4); T[Y0:Y0+AL]=le_(f'{AQ}/f1/hd/{min(224+int(round(max(0,t-.66)*30)),275):04d}.png',AL)
         if t<RES[1]+.12:
-            w,h=(TW//2,TT//2) if lev else (TW,TT); M=destom(np.clip(tom(brilho(np.nan_to_num(mosaico(C2/FPS+t,w,h,3,1280/1504)).astype(f4),1.1,.22)),0,1)); M=cv2.resize(M,(TW,TT),interpolation=cv2.INTER_CUBIC) if lev else M
-            ly,lx=np.mgrid[0:TT,0:TW]; ly=(ly-Y0)//10; lx=lx*86//720; a=np.random.default_rng(4).random((160,90))[np.clip(ly+12,0,159),lx]; hr=RES[0]+(RES[1]-RES[0])*np.clip(np.hypot((lx-43)/86*.9,(ly-46)/128)/.75*.85+.15*a,0,1); k=(t>hr)[...,None]; T=np.where(k,T,M)+LIMA*np.exp(-((t-hr)/.035)**2)[...,None]*k*1.1
+            w,h=(TW//2,TT//2) if lev else (TW,TT); M=destom(np.clip(tom(brilho(np.nan_to_num(mosaico(C2/FPS+t,w,h,3,1280/1504*(.985+.015*float(sm(0,.2,t))))).astype(f4),1.1,.22)),0,1)); M=cv2.resize(M,(TW,TT),interpolation=cv2.INTER_CUBIC) if lev else M
+            if not lev: M=np.maximum(M+(M-cv2.GaussianBlur(M,(0,0),.9))*AFIA*(1-float(sm(0,.3,t))),0)*IGUAL      # zoom, brilho e nitidez iguais aos do ultimo quadro da cena 2: o corte some
+            ly,lx=np.mgrid[0:TT,0:TW]; ly=(ly-Y0)//CEL_; lx=lx*86//TW; a=np.random.default_rng(4).random((160,90))[np.clip(ly+12,0,159),lx]; hr=RES[0]+(RES[1]-RES[0])*np.clip(np.hypot((lx-43)/86*.9,(ly-46)/128)/.75*.85+.15*a,0,1); k=(t>hr)[...,None]; T=np.where(k,T,M)+LIMA*np.exp(-((t-hr)/.035)**2)[...,None]*k*1.1
     if r>0:
         i=min(max(int(round((t-c.E1-.10)*29)),0),61); S=le_(f'{AQ}/site/q/{i:03d}.jpg',TT); y=np.arange(TT)[:,None,None]/TT
         T=S if T is None else np.where(y>1-r,S,T*(1-.5*r))+LIMA*np.exp(-((y-(1-r))/.006)**2)*3
     return np.maximum(T,0).astype(f4)
-RES=(.20,.62)                                                 # quando as letras da tela viram o filme de verdade
+IGUAL=.945; AFIA=1.8; RES=(.20,.62)                                                 # quando as letras da tela viram o filme de verdade
 def celular(t,W,H,spp):
     import cena3 as c
     e0,g0,f=c.camera(t-hO if t>0 else 0); e1,g1,f=c.camera(t+hO); tr=c.tremor(t); T=tela(t,W<700) if t<c.GIRO+.42 else None; fo=float(np.linalg.norm(e0-np.array([0,1.,0 if t<c.GIRO else c.ZP])))-(c.ZP*.55 if .5<t<c.E1 else 0)
